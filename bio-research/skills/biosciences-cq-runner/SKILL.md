@@ -449,7 +449,8 @@ graph_data = {
             "id": "CHEMBL:2105648",
             "type": "biolink:SmallMolecule",
             "label": "Palovarotene",
-            "properties": {"max_phase": 4, "molecular_weight": 414.55}
+            "properties": {"max_phase": 4, "molecular_weight": 414.55},
+            "source": ["chembl_search_compounds(\"palovarotene\")", "chembl_get_compound(CHEMBL:2105648)"]
         },
         {
             "id": "HGNC:9866",
@@ -475,6 +476,16 @@ graph_data = {
         {"source": "HGNC:9866", "target": "HGNC:171", "type": "biolink:regulates"},
         {"source": "HGNC:171", "target": "MONDO:0007606", "type": "biolink:gene_associated_with_condition"}
     ],
+    "execution_log": [
+        {
+            "step": 1,
+            "phase": "ANCHOR",
+            "tool": "chembl_search_compounds",
+            "params": {"query": "palovarotene"},
+            "status": "PASS",
+            "evidence": "quoted excerpt of the tool output that supports the result (e.g. the returned id and name fields)"
+        }
+    ],
     "metadata": {
         "source_dataset": "open-biosciences/biosciences-competency-questions-sample",
         "tools_used": ["chembl_search_compounds", "chembl_get_compound", "hgnc_get_gene", "opentargets_get_associations"],
@@ -482,6 +493,12 @@ graph_data = {
     }
 }
 ```
+
+### Provenance fields (required for `/ob-review` and the per-hop evidence rule)
+
+- Every node carries a `source` list naming the tool calls (LOCATE and RETRIEVE) that produced it.
+- `execution_log` has one entry per workflow step with `tool`, `params`, `status` and a short quoted `evidence` excerpt from the tool output. The path verdict in Step 4 cites these entries; a hop with no `evidence` entry is unverified.
+- Keep excerpts short (a field or sentence, not the full response).
 
 ### Local File Persistence
 
