@@ -394,7 +394,7 @@ Discovered Path:
 Path Verdict: VALIDATED (all hops confirmed by API evidence)
 ```
 
-**Per-hop evidence rule**: a hop counts as confirmed only if you quote the tool output (tool name, parameters, and the returned field or text) that supports it. The gold standard tells you what to look for; it is not evidence. If you cannot quote supporting output for a hop, mark it unverified and do not give VALIDATED.
+**Per-hop evidence rule**: a hop counts as confirmed only if you quote the tool output (tool name, parameters, and the returned field or text) that supports it. The gold standard tells you what to look for; it is not evidence. Cite the matching `execution_log` entry for each hop (see "Provenance fields" under Step 5). If you cannot quote supporting output for a hop, mark it unverified and do not give VALIDATED.
 
 Path verdicts:
 - **VALIDATED**: All hops in the gold standard path were confirmed by API evidence
@@ -450,25 +450,28 @@ graph_data = {
             "type": "biolink:SmallMolecule",
             "label": "Palovarotene",
             "properties": {"max_phase": 4, "molecular_weight": 414.55},
-            "source": ["chembl_search_compounds(\"palovarotene\")", "chembl_get_compound(CHEMBL:2105648)"]
+            "provenance": ["chembl_search_compounds(\"palovarotene\")", "chembl_get_compound(CHEMBL:2105648)"]
         },
         {
             "id": "HGNC:9866",
             "type": "biolink:Gene",
             "label": "RARG",
-            "properties": {"symbol": "RARG", "name": "retinoic acid receptor gamma", "ensembl": "ENSG00000172819", "uniprot": "P13631", "location": "12q13.13"}
+            "properties": {"symbol": "RARG", "name": "retinoic acid receptor gamma", "ensembl": "ENSG00000172819", "uniprot": "P13631", "location": "12q13.13"},
+            "provenance": ["hgnc_search_genes(\"RARG\")", "hgnc_get_gene(HGNC:9866)"]
         },
         {
             "id": "HGNC:171",
             "type": "biolink:Gene",
             "label": "ACVR1",
-            "properties": {"symbol": "ACVR1", "name": "activin A receptor type 1", "ensembl": "ENSG00000115170", "uniprot": "Q04771", "location": "2q24.1"}
+            "properties": {"symbol": "ACVR1", "name": "activin A receptor type 1", "ensembl": "ENSG00000115170", "uniprot": "Q04771", "location": "2q24.1"},
+            "provenance": ["hgnc_search_genes(\"ACVR1\")", "hgnc_get_gene(HGNC:171)"]
         },
         {
             "id": "MONDO:0007606",
             "type": "biolink:Disease",
             "label": "FOP",
-            "properties": {"name": "fibrodysplasia ossificans progressiva"}
+            "properties": {"name": "fibrodysplasia ossificans progressiva"},
+            "provenance": ["opentargets_get_associations(ENSG00000115170)"]
         }
     ],
     "edges": [
@@ -496,8 +499,10 @@ graph_data = {
 
 ### Provenance fields (required for `/ob-review` and the per-hop evidence rule)
 
-- Every node carries a `source` list naming the tool calls (LOCATE and RETRIEVE) that produced it.
+- Every node carries a `provenance` list naming the tool calls (LOCATE and RETRIEVE) that produced it.
 - `execution_log` has one entry per workflow step with `tool`, `params`, `status` and a short quoted `evidence` excerpt from the tool output. The path verdict in Step 4 cites these entries; a hop with no `evidence` entry is unverified.
+- The example above shows one `execution_log` entry for brevity; log one entry per workflow step.
+- Node `provenance` is separate from edge `source`/`target`, which are node IDs.
 - Keep excerpts short (a field or sentence, not the full response).
 
 ### Local File Persistence

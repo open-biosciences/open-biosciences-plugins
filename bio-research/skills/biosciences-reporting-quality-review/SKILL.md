@@ -122,7 +122,7 @@ Because the tree is priority-ordered, a mechanism-first report that is organised
 
 #### Dimension 3: LOCATE→RETRIEVE
 - **Check report citations**: Do they show both `search` and `get` tool calls?
-- **Check knowledge graph provenance**: Entity `source` field should reference both steps
+- **Check knowledge graph provenance**: the entity's `provenance` list should reference both steps; if the graph has an `execution_log` (written by `/ob-cq-run`), use it as the tool-call history
 - **If only RETRIEVE cited**: Check if LOCATE occurred but wasn't documented (presentation gap)
 
 #### Dimension 4: Disease CURIE
@@ -266,7 +266,7 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 - Range reported (lowest to highest)
 
 **Acceptable alternatives**:
-- Section-level grading (L1-L4) if claim-level grading not feasible (scores PARTIAL for Templates 1, 3, 4)
+- Section-level grading (L1-L4) if claim-level grading not feasible (scores PARTIAL for every template)
 - Qualitative confidence with caveats
 - Mechanism-level grading with explicit criteria (accepted by the V2 reviews for a Template 6 report) scores PARTIAL for every template, because the reporting skill specifies claim-level grades
 
@@ -300,7 +300,7 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 **Template-specific**:
 - **Template 2**: Only required if trials are part of the gene network question
 - **Templates 3 and 5**: ALL trials must be verified (trials are the primary output)
-- **Template 7**: Only required if trials are cited
+- **Template 7**: APPLICABLE; evaluate only if trials are cited
 
 **Scoring**:
 - PASS: All NCT IDs verified
@@ -320,7 +320,7 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 - **Template 6**: Step-by-step mechanism chain required
 - **Template 3**: Phase Distribution, Recruiting Trials and Therapeutic Trends sections required
 - **Template 5**: Milestone Timeline, Competitive Landscape and Investment Signals sections required
-- **Template 7**: Off-Target Hits, Selectivity Comparison and Safety Signals sections required
+- **Template 7**: Index Compound Profile, Off-Target Hits, Selectivity Comparison and Safety Signals sections required
 
 **Scoring**:
 - PASS: All CQ components addressed
