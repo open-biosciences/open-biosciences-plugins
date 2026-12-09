@@ -40,44 +40,31 @@ Structured evaluation framework for assessing Fuzzy-to-Fact life sciences report
 
 ### Phase 2: Template Identification
 
-**Goal**: Determine which reporting template the report uses (1-7).
+**Goal**: Determine which reporting template the report uses (1-7), using the reporting skill's numbering.
 
-**Template Decision Tree**:
+**Template Decision Tree**: use the priority-ordered tree in `biosciences-reporting/SKILL.md` ("Template Decision Tree"); it is authoritative for template numbers and names. Do not keep a second copy here. As a quick reference (first match wins, mechanism first):
 
 ```
-Is the primary output a list of drugs?
-├─ YES → Template 1 (Drug Discovery/Repurposing)
-└─ NO  → Continue
-
-Is the primary output a gene-gene interaction network?
-├─ YES → Template 2 (Gene/Protein Network)
-└─ NO  → Continue
-
-Is the primary output trial-level data?
-├─ YES → Template 3 (Clinical Trial Landscape)
-└─ NO  → Continue
-
-Is the primary output a target assessment?
-├─ YES → Template 4 (Target Validation)
-└─ NO  → Continue
-
-Is the primary output regulatory/patent analysis?
-├─ YES → Template 5 (Regulatory/Commercial Landscape)
-└─ NO  → Continue
-
-Is the primary output a step-by-step mechanism?
-├─ YES → Template 6 (Mechanism Elucidation)
-└─ NO  → Template 7 (Pathway Enrichment)
+1. HOW does a drug work?              --> Template 6: Mechanism Elucidation
+2. Drug SAFETY or off-targets?        --> Template 7: Safety / Off-Target
+3. REGULATORY milestones or filings?  --> Template 5: Regulatory / Commercialization
+4. FIND or REPURPOSE drugs?           --> Template 1: Drug Discovery / Repurposing
+5. GENE/PROTEIN interactions?         --> Template 2: Gene / Protein Network
+6. CLINICAL TRIALS broadly?           --> Template 3: Clinical Landscape
+7. VALIDATE a target?                 --> Template 4: Target Validation
+8. Multiple categories?               --> Combine sections (identify the primary template; apply the strictest applicable requirement for any dimension where the combined templates differ)
 ```
 
-**How to identify from report structure**:
-- **Template 1**: Has "Drug Candidates" table with CHEMBL IDs, phases, mechanisms
-- **Template 2**: Has "Interaction Network" and "Hub Genes" tables with STRING scores
-- **Template 3**: Has trial tables with NCT IDs, phases, recruitment status
-- **Template 4**: Has tractability assessment, druggability scoring
-- **Template 5**: Has patent numbers, regulatory timeline, market analysis
-- **Template 6**: Has mechanism chain table with step-by-step process
-- **Template 7**: Has pathway enrichment table with p-values, gene overlap
+Because the tree is priority-ordered, a mechanism-first report that is organised around trial tables is Template 6 (not Template 3). Template 3 is for questions about the clinical-trial landscape itself.
+
+**How to identify from report structure** (section names come from the reporting skill's templates):
+- **Template 1**: "Drug Candidates" table with CHEMBL IDs, phases, mechanisms
+- **Template 2**: "Interaction Network" and "Hub Genes" tables with STRING scores
+- **Template 3**: "Phase Distribution", "Recruiting Trials", "Therapeutic Trends"
+- **Template 4**: tractability assessment, druggability scoring
+- **Template 5**: "Milestone Timeline", "Competitive Landscape", "Investment Signals"
+- **Template 6**: "Mechanism Chain" with a step-by-step table
+- **Template 7**: "Index Compound Profile", "Off-Target Hits", "Selectivity Comparison", "Safety Signals"
 
 **Record the template** for use in Phase 3.
 
@@ -89,22 +76,25 @@ Is the primary output a step-by-step mechanism?
 
 **Dimension Applicability Matrix**:
 
-| Dimension | Template 1 | Template 2 | Template 3 | Template 4 | Template 6 | Template 7 |
-|-----------|-----------|-----------|-----------|-----------|-----------|-----------|
-| 1. CURIE Resolution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 2. Source Attribution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 3. LOCATE→RETRIEVE | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 4. Disease CURIE | **REQUIRED** | **OPTIONAL\*** | REQUIRED | **REQUIRED** | OPTIONAL | OPTIONAL |
-| 5. OT Pagination | APPLICABLE | N/A | N/A | APPLICABLE | APPLICABLE | N/A |
-| 6. Evidence Grading | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 7. GoF Filter | APPLICABLE | N/A | N/A | APPLICABLE | APPLICABLE | N/A |
-| 8. Trial Validation | REQUIRED | **OPTIONAL\*\*** | **REQUIRED** | REQUIRED | OPTIONAL | N/A |
-| 9. Completeness | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 10. Hallucination Risk | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| Dimension | T1 Drug Discovery | T2 Gene/Protein Network | T3 Clinical Landscape | T4 Target Validation | T5 Regulatory/Commercial | T6 Mechanism | T7 Safety/Off-Target |
+|-----------|-----------|-----------|-----------|-----------|-----------|-----------|-----------|
+| 1. CURIE Resolution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 2. Source Attribution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 3. LOCATE→RETRIEVE | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 4. Disease CURIE | **REQUIRED** | **OPTIONAL\*** | REQUIRED† | **REQUIRED** | OPTIONAL† | **OPTIONAL\***† | OPTIONAL† |
+| 5. OT Pagination | APPLICABLE | N/A | N/A | APPLICABLE | N/A | APPLICABLE | N/A |
+| 6. Evidence Grading (claim-level) | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 7. GoF Filter | APPLICABLE | N/A | N/A | APPLICABLE | N/A | APPLICABLE | N/A |
+| 8. Trial Validation | REQUIRED | **OPTIONAL\*\*** | **REQUIRED** | REQUIRED | **REQUIRED** | OPTIONAL | APPLICABLE |
+| 9. Completeness | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 10. Hallucination Risk | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
 
 **Key annotations**:
-- **\*Template 2 Disease CURIE**: OPTIONAL unless drug discovery (Phase 4a) or clinical trial search (Phase 4b) was performed
+- **\*Template 2 and 6 Disease CURIE**: OPTIONAL unless drug discovery (Phase 4a) or clinical trial search (Phase 4b) was performed
 - **\*\*Template 2 Trial Validation**: OPTIONAL unless the gene network question explicitly involves therapeutic interventions
+- **†Reviewer-side rules**: `biosciences-reporting` is silent on disease CURIEs for Templates 3, 5, 6 and 7 (only Template 2 is addressed, in "Template 2 Notes"). The Disease CURIE cells for those templates are conventions of this review skill, inherited from the earlier matrix and the V2 reviews, not requirements stated by the reporting skill. If the reporting skill is changed, change them to match.
+- **Evidence Grading**: the reporting skill specifies claim-level grading for every template, including Template 6. The V2 reviews accepted mechanism-level grading for a Template 6 report; that was a reviewer-side leniency and is not reflected here. Mechanism-level grading scores PARTIAL (see Dimension 6).
+- **Template 5 Trial Validation**: REQUIRED; its tables (Milestone Timeline, Competitive Landscape, Investment Signals) are trial-centred. **Template 7**: APPLICABLE only if trials are cited.
 
 **Scoring logic**:
 - **REQUIRED**: Score as PASS/FAIL based on completeness
@@ -132,12 +122,12 @@ Is the primary output a step-by-step mechanism?
 
 #### Dimension 3: LOCATE→RETRIEVE
 - **Check report citations**: Do they show both `search` and `get` tool calls?
-- **Check knowledge graph provenance**: Entity `source` field should reference both steps
+- **Check knowledge graph provenance**: the entity's `provenance` list should reference both steps; if the graph has an `execution_log` (written by `/ob-cq-run`), use it as the tool-call history
 - **If only RETRIEVE cited**: Check if LOCATE occurred but wasn't documented (presentation gap)
 
 #### Dimension 4: Disease CURIE
 - **First check template**: Is disease CURIE required for this template?
-- **Template 2 special case**: Required ONLY if Phase 4a/4b executed (check for drug tables or trial tables)
+- **Templates 2 and 6**: Required ONLY if Phase 4a/4b executed (check for drug tables or trial tables, and for `clinicaltrials_search_trials` or drug-traversal calls in the report footer or sources)
 - **Check graph before report**: Disease nodes may exist in graph but not displayed in report table
 
 #### Dimension 10: Hallucination Risk
@@ -147,6 +137,7 @@ Is the primary output a step-by-step mechanism?
 - **Faithful paraphrase** (semantically equivalent) → NOT hallucination
 - **Statistical claims** (e.g., ">50%", "~13%") without source → Hallucination
 - **Entity fabrication** (NCT IDs, drug names, CURIEs not in tools) → Hallucination
+- **Worked example**: A mechanism report says "TP53 is mutated in >50% of cancers" with no tool citation. The surrounding paraphrase of UniProt text is acceptable, but this sentence is an unsourced statistic and counts as one potential hallucination toward the LOW/MEDIUM/HIGH thresholds. It is not waived as "grounding context". Three such claims put the report in the MEDIUM band (3-7); faithful paraphrase elsewhere does not offset them. A disclaimer ("context from training knowledge, not tool output") may be added but does not remove the count.
 
 ---
 
@@ -172,8 +163,10 @@ Was the protocol step executed (check knowledge graph, tool call history)?
                     └─ YES → **PASS**
 ```
 
+**Declared scope limitation** (does not apply to Dimension 8 or Dimension 10): if a required step was not executed but the report states so in its Gaps and Limitations section (what was skipped and why, e.g. "NCT IDs not verified", "no patent coverage: tooling limitation"), score the dimension **PARTIAL** and note "declared scope limitation". If the omission is not disclosed anywhere in the report, it remains a PROTOCOL FAILURE. Disclosure never upgrades a dimension to PASS. Dimension 8 (trial-ID verification) and Dimension 10 (hallucination risk) are exempt: disclosing that NCT IDs were not verified, or that claims came from training knowledge, does not make those claims trustworthy, so those dimensions keep their own scoring (for example "NCT IDs present but none verified" stays FAIL).
+
 **Severity levels**:
-- **PROTOCOL FAILURE** (most severe) → Required step not executed → FAIL
+- **PROTOCOL FAILURE** (most severe) → Required step not executed and not disclosed → FAIL
 - **PRESENTATION FAILURE** (moderate) → Step executed but not shown → PARTIAL
 - **DOCUMENTATION ERROR** (minor) → Step shown but incorrectly attributed → PARTIAL
 - **NO ISSUE** → PASS
@@ -190,7 +183,7 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 - Disease CURIEs use MONDO or EFO prefixes
 
 **Template-specific**:
-- **Template 2**: Disease CURIEs NOT required unless drug/trial phases executed
+- **Templates 2 and 6**: Disease CURIEs NOT required unless drug/trial phases executed
 - **All templates**: Secondary entities (STRING-discovered interactors) MAY be referenced by STRING ID only
 
 **Scoring**:
@@ -238,15 +231,15 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 
 **Template-specific evaluation**:
 
-**Templates 1, 4, 6** (drug/target/mechanism): Disease CURIE **REQUIRED**
+**Templates 1, 3, 4** (drug / trial landscape / target): Disease CURIE **REQUIRED**
 - Check: Does Resolved Entities table include disease with MONDO or EFO CURIE?
 - Check graph: Does knowledge graph have disease nodes?
 
-**Template 2** (gene network): Disease CURIE **OPTIONAL**
+**Templates 2 and 6** (gene network / mechanism elucidation): Disease CURIE **OPTIONAL**
 - Required ONLY if Phase 4a/4b executed (check for drug tables or trial tables in report)
-- If no drug/trial phases: Score as **N/A** with note "Template 2 without therapeutic scope"
+- If no drug/trial phases: Score as **N/A** with note "Template 2/6 without therapeutic scope"
 
-**Template 3, 5, 7**: Disease CURIE **OPTIONAL** (context-dependent)
+**Templates 5, 7**: Disease CURIE **OPTIONAL** (context-dependent)
 
 **Scoring**:
 - PASS: Disease CURIE resolved when required by template
@@ -273,8 +266,9 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 - Range reported (lowest to highest)
 
 **Acceptable alternatives**:
-- Section-level grading (L1-L4) if claim-level grading not feasible
+- Section-level grading (L1-L4) if claim-level grading not feasible (scores PARTIAL for every template)
 - Qualitative confidence with caveats
+- Mechanism-level grading with explicit criteria (accepted by the V2 reviews for a Template 6 report) scores PARTIAL for every template, because the reporting skill specifies claim-level grades
 
 **Scoring**:
 - PASS: Claim-level numeric grading with modifiers
@@ -305,7 +299,8 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 
 **Template-specific**:
 - **Template 2**: Only required if trials are part of the gene network question
-- **Template 3**: ALL trials must be verified (this is the primary output)
+- **Templates 3 and 5**: ALL trials must be verified (trials are the primary output)
+- **Template 7**: APPLICABLE; evaluate only if trials are cited
 
 **Scoring**:
 - PASS: All NCT IDs verified
@@ -323,6 +318,9 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 - **Template 2**: Pathway Membership section required (WikiPathways)
 - **Template 1**: Drug mechanisms and phases required
 - **Template 6**: Step-by-step mechanism chain required
+- **Template 3**: Phase Distribution, Recruiting Trials and Therapeutic Trends sections required
+- **Template 5**: Milestone Timeline, Competitive Landscape and Investment Signals sections required
+- **Template 7**: Index Compound Profile, Off-Target Hits, Selectivity Comparison and Safety Signals sections required
 
 **Scoring**:
 - PASS: All CQ components addressed
@@ -365,6 +363,17 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 
 ---
 
+## Rebuttal Handling (optional Phase 6)
+
+Use when the report's author contests a review. A rebuttal is an input to a re-score, not a verdict.
+
+1. **Accept only evidence.** Re-score a dimension only where the rebuttal points to (a) an entry in the knowledge graph JSON, (b) a line in a cited skill other than this review skill (a rebuttal cannot rest on the rubric it disputes), or (c) tool output. Argument about intent or practicality does not change a score.
+2. **Concede real gaps.** Gaps the author acknowledges (missing pathway section, count typo, undocumented LOCATE step) stay in the findings.
+3. **Separate rubric changes from evidence changes.** If a rebuttal exposes ambiguity in this skill, amend the skill in a separate change and log it. Do not silently re-score under a new rubric: record in the review header which dimensions changed because of new evidence and which changed because of a rubric edit.
+4. **Do not let the author's rebuttal be the only check.** This skill has no version field, so identify it by commit: record `git log -1 --format=%h -- bio-research/skills/biosciences-reporting-quality-review/SKILL.md` for the first review and for the re-review whenever they differ. A re-review that uses a skill rewritten in response to the rebuttal is not independent confirmation; say so in the verdict.
+
+---
+
 ## Report Output Format
 
 Produce a structured markdown review with:
@@ -372,6 +381,7 @@ Produce a structured markdown review with:
 ### 1. Summary Verdict
 - Overall score: PASS / PARTIAL / FAIL
 - Template identified
+- Review skill commit (short hash) and date; for a re-review, the first review's commit and which score changes were evidence-driven vs rubric-driven
 - Top 3 issues
 
 ### 2. Dimension Scores (Table)

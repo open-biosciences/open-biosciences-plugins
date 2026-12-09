@@ -121,7 +121,7 @@ If `--publish` was specified and HF_TOKEN is set:
 
 Suggest follow-up actions:
 - Run `/ob-report` to format a full evidence-graded report from the validated graph
-- Run `/ob-review` to evaluate the report against 10 quality dimensions
+- Run `/ob-review` with the report and `.ob-cq/{cq_id}/results.json` as the KG JSON, so the reviewer can check the graph before marking any step as not executed. A runner PASS means the graph matches the gold standard; the review verdict says whether the report is sound. Neither implies the other. With `--no-persist` no `results.json` is written, so there is no graph for the reviewer to check; run without that flag when you intend to review.
 - Run `/ob-publish` to generate the full publication pipeline
 - Run `/ob-cq-run all` to validate all CQs as a regression suite
 - Re-run `/ob-cq-run {id}` after fixing any identified issues

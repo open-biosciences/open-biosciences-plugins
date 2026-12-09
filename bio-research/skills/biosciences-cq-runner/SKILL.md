@@ -394,6 +394,8 @@ Discovered Path:
 Path Verdict: VALIDATED (all hops confirmed by API evidence)
 ```
 
+**Per-hop evidence rule**: a hop counts as confirmed only if you quote the tool output (tool name, parameters, and the returned field or text) that supports it. The gold standard tells you what to look for; it is not evidence. Cite the matching `execution_log` entry for each hop (see "Provenance fields" under Step 5). If you cannot quote supporting output for a hop, mark it unverified and do not give VALIDATED.
+
 Path verdicts:
 - **VALIDATED**: All hops in the gold standard path were confirmed by API evidence
 - **PARTIAL**: Some hops confirmed, others missing or unverifiable
@@ -447,31 +449,45 @@ graph_data = {
             "id": "CHEMBL:2105648",
             "type": "biolink:SmallMolecule",
             "label": "Palovarotene",
-            "properties": {"max_phase": 4, "molecular_weight": 414.55}
+            "properties": {"max_phase": 4, "molecular_weight": 414.55},
+            "provenance": ["chembl_search_compounds(\"palovarotene\")", "chembl_get_compound(CHEMBL:2105648)"]
         },
         {
             "id": "HGNC:9866",
             "type": "biolink:Gene",
             "label": "RARG",
-            "properties": {"symbol": "RARG", "name": "retinoic acid receptor gamma", "ensembl": "ENSG00000172819", "uniprot": "P13631", "location": "12q13.13"}
+            "properties": {"symbol": "RARG", "name": "retinoic acid receptor gamma", "ensembl": "ENSG00000172819", "uniprot": "P13631", "location": "12q13.13"},
+            "provenance": ["hgnc_search_genes(\"RARG\")", "hgnc_get_gene(HGNC:9866)"]
         },
         {
             "id": "HGNC:171",
             "type": "biolink:Gene",
             "label": "ACVR1",
-            "properties": {"symbol": "ACVR1", "name": "activin A receptor type 1", "ensembl": "ENSG00000115170", "uniprot": "Q04771", "location": "2q24.1"}
+            "properties": {"symbol": "ACVR1", "name": "activin A receptor type 1", "ensembl": "ENSG00000115170", "uniprot": "Q04771", "location": "2q24.1"},
+            "provenance": ["hgnc_search_genes(\"ACVR1\")", "hgnc_get_gene(HGNC:171)"]
         },
         {
             "id": "MONDO:0007606",
             "type": "biolink:Disease",
             "label": "FOP",
-            "properties": {"name": "fibrodysplasia ossificans progressiva"}
+            "properties": {"name": "fibrodysplasia ossificans progressiva"},
+            "provenance": ["opentargets_get_associations(ENSG00000115170)"]
         }
     ],
     "edges": [
         {"source": "CHEMBL:2105648", "target": "HGNC:9866", "type": "biolink:agonist_of"},
         {"source": "HGNC:9866", "target": "HGNC:171", "type": "biolink:regulates"},
         {"source": "HGNC:171", "target": "MONDO:0007606", "type": "biolink:gene_associated_with_condition"}
+    ],
+    "execution_log": [
+        {
+            "step": 1,
+            "phase": "ANCHOR",
+            "tool": "chembl_search_compounds",
+            "params": {"query": "palovarotene"},
+            "status": "PASS",
+            "evidence": "quoted excerpt of the tool output that supports the result (e.g. the returned id and name fields)"
+        }
     ],
     "metadata": {
         "source_dataset": "open-biosciences/biosciences-competency-questions-sample",
@@ -480,6 +496,14 @@ graph_data = {
     }
 }
 ```
+
+### Provenance fields (required for `/ob-review` and the per-hop evidence rule)
+
+- Every node carries a `provenance` list naming the tool calls (LOCATE and RETRIEVE) that produced it.
+- `execution_log` has one entry per workflow step with `tool`, `params`, `status` and a short quoted `evidence` excerpt from the tool output. The path verdict in Step 4 cites these entries; a hop with no `evidence` entry is unverified.
+- The example above shows one `execution_log` entry for brevity; log one entry per workflow step.
+- Node `provenance` is separate from edge `source`/`target`, which are node IDs.
+- Keep excerpts short (a field or sentence, not the full response).
 
 ### Local File Persistence
 
@@ -862,7 +886,7 @@ Step 3/6: EXPAND - string_get_interactions("9606.ENSP00000251849")
 The CQ runner produces a validation report and (optionally) a persisted graph. From there:
 
 - Run `/ob-report` on the validation data to format a full evidence-graded report
-- Run `/ob-review` on the report for 10-dimension quality assessment
+- Run `/ob-review` on the report for 10-dimension quality assessment, passing `.ob-cq/{cq_id}/results.json` as the KG JSON so the reviewer can verify protocol execution from the graph. The runner verdict (matches gold standard) and the review verdict (report is sound) are independent: a runner PASS does not imply a review PASS.
 - Run `/ob-publish` to generate the full 5-file publication pipeline
 - Re-run `/ob-cq-run {id}` after fixing API issues to get an updated validation
 
