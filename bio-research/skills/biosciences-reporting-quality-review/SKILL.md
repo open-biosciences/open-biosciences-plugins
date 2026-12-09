@@ -89,22 +89,24 @@ Is the primary output a step-by-step mechanism?
 
 **Dimension Applicability Matrix**:
 
-| Dimension | Template 1 | Template 2 | Template 3 | Template 4 | Template 6 | Template 7 |
-|-----------|-----------|-----------|-----------|-----------|-----------|-----------|
-| 1. CURIE Resolution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 2. Source Attribution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 3. LOCATE→RETRIEVE | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 4. Disease CURIE | **REQUIRED** | **OPTIONAL\*** | REQUIRED | **REQUIRED** | OPTIONAL | OPTIONAL |
-| 5. OT Pagination | APPLICABLE | N/A | N/A | APPLICABLE | APPLICABLE | N/A |
-| 6. Evidence Grading | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 7. GoF Filter | APPLICABLE | N/A | N/A | APPLICABLE | APPLICABLE | N/A |
-| 8. Trial Validation | REQUIRED | **OPTIONAL\*\*** | **REQUIRED** | REQUIRED | OPTIONAL | N/A |
-| 9. Completeness | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
-| 10. Hallucination Risk | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| Dimension | Template 1 | Template 2 | Template 3 | Template 4 | Template 5 | Template 6 | Template 7 |
+|-----------|-----------|-----------|-----------|-----------|-----------|-----------|-----------|
+| 1. CURIE Resolution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 2. Source Attribution | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 3. LOCATE→RETRIEVE | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 4. Disease CURIE | **REQUIRED** | **OPTIONAL\*** | REQUIRED | **REQUIRED** | OPTIONAL | **OPTIONAL\*** | OPTIONAL |
+| 5. OT Pagination | APPLICABLE | N/A | N/A | APPLICABLE | N/A | APPLICABLE | N/A |
+| 6. Evidence Grading | REQUIRED (claim-level) | REQUIRED | REQUIRED (claim-level) | REQUIRED (claim-level) | REQUIRED | REQUIRED (mechanism-level OK\*\*\*) | REQUIRED |
+| 7. GoF Filter | APPLICABLE | N/A | N/A | APPLICABLE | N/A | APPLICABLE | N/A |
+| 8. Trial Validation | REQUIRED | **OPTIONAL\*\*** | **REQUIRED** | REQUIRED | APPLICABLE | OPTIONAL | N/A |
+| 9. Completeness | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
+| 10. Hallucination Risk | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
 
 **Key annotations**:
-- **\*Template 2 Disease CURIE**: OPTIONAL unless drug discovery (Phase 4a) or clinical trial search (Phase 4b) was performed
+- **\*Template 2 and 6 Disease CURIE**: OPTIONAL unless drug discovery (Phase 4a) or clinical trial search (Phase 4b) was performed
 - **\*\*Template 2 Trial Validation**: OPTIONAL unless the gene network question explicitly involves therapeutic interventions
+- **\*\*\*Template 6 Evidence Grading**: grading the mechanism steps (not every individual claim) is sufficient; do not demand per-claim numeric scoring. Templates 1, 3 and 4 still require claim-level grading (source: V1→V2 review comparison, 2026-02-07).
+- **Template 5**: trial validation applies only if the report cites trials; OT pagination and GoF filter do not apply.
 
 **Scoring logic**:
 - **REQUIRED**: Score as PASS/FAIL based on completeness
@@ -147,6 +149,7 @@ Is the primary output a step-by-step mechanism?
 - **Faithful paraphrase** (semantically equivalent) → NOT hallucination
 - **Statistical claims** (e.g., ">50%", "~13%") without source → Hallucination
 - **Entity fabrication** (NCT IDs, drug names, CURIEs not in tools) → Hallucination
+- **Worked example**: A mechanism report says "TP53 is mutated in >50% of cancers" with no tool citation. The surrounding paraphrase of UniProt text is acceptable, but this sentence is an unsourced statistic and counts as one potential hallucination toward the LOW/MEDIUM/HIGH thresholds. It is not waived as "grounding context". Three such claims make the report MEDIUM regardless of how faithful the rest is. A disclaimer ("context from training knowledge, not tool output") may be added but does not remove the count.
 
 ---
 
@@ -172,8 +175,10 @@ Was the protocol step executed (check knowledge graph, tool call history)?
                     └─ YES → **PASS**
 ```
 
+**Declared scope limitation**: if a required step was not executed but the report states so in its Gaps and Limitations section (what was skipped and why, e.g. "NCT IDs not verified", "no patent coverage: tooling limitation"), score the dimension **PARTIAL** and note "declared scope limitation". If the omission is not disclosed anywhere in the report, it remains a PROTOCOL FAILURE. Disclosure never upgrades a dimension to PASS.
+
 **Severity levels**:
-- **PROTOCOL FAILURE** (most severe) → Required step not executed → FAIL
+- **PROTOCOL FAILURE** (most severe) → Required step not executed and not disclosed → FAIL
 - **PRESENTATION FAILURE** (moderate) → Step executed but not shown → PARTIAL
 - **DOCUMENTATION ERROR** (minor) → Step shown but incorrectly attributed → PARTIAL
 - **NO ISSUE** → PASS
@@ -238,15 +243,15 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 
 **Template-specific evaluation**:
 
-**Templates 1, 4, 6** (drug/target/mechanism): Disease CURIE **REQUIRED**
+**Templates 1, 3, 4** (drug / trial landscape / target): Disease CURIE **REQUIRED**
 - Check: Does Resolved Entities table include disease with MONDO or EFO CURIE?
 - Check graph: Does knowledge graph have disease nodes?
 
-**Template 2** (gene network): Disease CURIE **OPTIONAL**
+**Templates 2 and 6** (gene network / mechanism elucidation): Disease CURIE **OPTIONAL**
 - Required ONLY if Phase 4a/4b executed (check for drug tables or trial tables in report)
-- If no drug/trial phases: Score as **N/A** with note "Template 2 without therapeutic scope"
+- If no drug/trial phases: Score as **N/A** with note "Template 2/6 without therapeutic scope"
 
-**Template 3, 5, 7**: Disease CURIE **OPTIONAL** (context-dependent)
+**Templates 5, 7**: Disease CURIE **OPTIONAL** (context-dependent)
 
 **Scoring**:
 - PASS: Disease CURIE resolved when required by template
@@ -273,8 +278,9 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 - Range reported (lowest to highest)
 
 **Acceptable alternatives**:
-- Section-level grading (L1-L4) if claim-level grading not feasible
+- Section-level grading (L1-L4) if claim-level grading not feasible (scores PARTIAL for Templates 1, 3, 4)
 - Qualitative confidence with caveats
+- **Template 6**: mechanism-step-level grading with explicit criteria scores PASS
 
 **Scoring**:
 - PASS: Claim-level numeric grading with modifiers
@@ -365,6 +371,17 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 
 ---
 
+## Rebuttal Handling (optional Phase 6)
+
+Use when the report's author contests a review. A rebuttal is an input to a re-score, not a verdict.
+
+1. **Accept only evidence.** Re-score a dimension only where the rebuttal points to (a) an entry in the knowledge graph JSON, (b) a line in a cited skill, or (c) tool output. Argument about intent or practicality does not change a score.
+2. **Concede real gaps.** Gaps the author acknowledges (missing pathway section, count typo, undocumented LOCATE step) stay in the findings.
+3. **Separate rubric changes from evidence changes.** If a rebuttal exposes ambiguity in this skill, amend the skill in a separate change and log it. Do not silently re-score under a new rubric: record in the review header which dimensions changed because of new evidence and which changed because of a rubric edit.
+4. **Do not let the author's rebuttal be the only check.** When the skill version differs from the one used for the first review, record both versions. A re-review that uses a skill rewritten in response to the rebuttal is not independent confirmation; say so in the verdict.
+
+---
+
 ## Report Output Format
 
 Produce a structured markdown review with:
@@ -372,6 +389,7 @@ Produce a structured markdown review with:
 ### 1. Summary Verdict
 - Overall score: PASS / PARTIAL / FAIL
 - Template identified
+- Review skill version / date; for a re-review, the first review's version and which score changes were evidence-driven vs rubric-driven
 - Top 3 issues
 
 ### 2. Dimension Scores (Table)

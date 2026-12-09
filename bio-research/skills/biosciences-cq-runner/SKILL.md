@@ -394,6 +394,8 @@ Discovered Path:
 Path Verdict: VALIDATED (all hops confirmed by API evidence)
 ```
 
+**Per-hop evidence rule**: a hop counts as confirmed only if you quote the tool output (tool name, parameters, and the returned field or text) that supports it. The gold standard tells you what to look for; it is not evidence. If you cannot quote supporting output for a hop, mark it unverified and do not give VALIDATED.
+
 Path verdicts:
 - **VALIDATED**: All hops in the gold standard path were confirmed by API evidence
 - **PARTIAL**: Some hops confirmed, others missing or unverifiable
@@ -862,7 +864,7 @@ Step 3/6: EXPAND - string_get_interactions("9606.ENSP00000251849")
 The CQ runner produces a validation report and (optionally) a persisted graph. From there:
 
 - Run `/ob-report` on the validation data to format a full evidence-graded report
-- Run `/ob-review` on the report for 10-dimension quality assessment
+- Run `/ob-review` on the report for 10-dimension quality assessment, passing `.ob-cq/{cq_id}/results.json` as the KG JSON so the reviewer can verify protocol execution from the graph. The runner verdict (matches gold standard) and the review verdict (report is sound) are independent: a runner PASS does not imply a review PASS.
 - Run `/ob-publish` to generate the full 5-file publication pipeline
 - Re-run `/ob-cq-run {id}` after fixing API issues to get an updated validation
 
