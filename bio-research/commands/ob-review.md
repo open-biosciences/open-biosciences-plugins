@@ -37,7 +37,7 @@ Optional:
 
 Read artifacts in this order (critical for accurate review):
 
-1. **KG JSON first** — check the knowledge graph before concluding that protocol steps weren't executed. Many steps execute correctly but aren't documented in the final report.
+1. **KG JSON first** — check the knowledge graph before concluding that protocol steps weren't executed. Many steps execute correctly but aren't documented in the final report. If the graph came from `/ob-cq-run` it carries per-node `provenance` and an `execution_log` (tool, params, status, quoted evidence per step); use them as the tool-call history, and read `validation.json` `path_hops` for which gold-standard hops had supporting evidence.
 2. **Report markdown** — evaluate against template and grading standards
 3. **Synapse grounding** (if available) — verify cross-file consistency
 
@@ -64,7 +64,7 @@ Apply each dimension using template-specific criteria:
 | 1. CURIE Resolution | All core entities resolved to canonical CURIEs (HGNC:, CHEMBL:, MONDO:) |
 | 2. Source Attribution | >90% of claims cite `[Source: tool(param)]` |
 | 3. LOCATE-RETRIEVE | Two-step pattern documented for entity types |
-| 4. Disease CURIE | Present when required by template (required for T1/T4/T6; optional for T2 without Phase 4) |
+| 4. Disease CURIE | Present when required by template (required for T1/T3/T4; optional for T2/T6 without Phase 4a/4b; optional for T5/T7) |
 | 5. OT Pagination | Uses `size`-only pattern for Open Targets knownDrugs (N/A if OT not used) |
 | 6. Evidence Grading | Claim-level numeric grading with L1-L4 levels and modifiers |
 | 7. GoF Filter | Agonists excluded for gain-of-function diseases (N/A if not GoF) |
