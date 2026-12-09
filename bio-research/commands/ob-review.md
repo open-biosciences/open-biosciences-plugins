@@ -64,7 +64,7 @@ Apply each dimension using template-specific criteria:
 | 1. CURIE Resolution | All core entities resolved to canonical CURIEs (HGNC:, CHEMBL:, MONDO:) |
 | 2. Source Attribution | >90% of claims cite `[Source: tool(param)]` |
 | 3. LOCATE-RETRIEVE | Two-step pattern documented for entity types |
-| 4. Disease CURIE | Present when required by template (required for T1/T4/T6; optional for T2 without Phase 4) |
+| 4. Disease CURIE | Present when required by template (required for T1/T3/T4; optional for T2/T6 without Phase 4a/4b; optional for T5/T7) |
 | 5. OT Pagination | Uses `size`-only pattern for Open Targets knownDrugs (N/A if OT not used) |
 | 6. Evidence Grading | Claim-level numeric grading with L1-L4 levels and modifiers |
 | 7. GoF Filter | Agonists excluded for gain-of-function diseases (N/A if not GoF) |

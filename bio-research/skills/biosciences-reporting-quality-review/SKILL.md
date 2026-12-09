@@ -300,6 +300,7 @@ Was the protocol step executed (check knowledge graph, tool call history)?
 **Template-specific**:
 - **Template 2**: Only required if trials are part of the gene network question
 - **Templates 3 and 5**: ALL trials must be verified (trials are the primary output)
+- **Template 6**: Optional; evaluate only if trials are cited as evidence
 - **Template 7**: APPLICABLE; evaluate only if trials are cited
 
 **Scoring**:
