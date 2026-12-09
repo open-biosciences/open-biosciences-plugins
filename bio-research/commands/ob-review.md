@@ -37,7 +37,7 @@ Optional:
 
 Read artifacts in this order (critical for accurate review):
 
-1. **KG JSON first** — check the knowledge graph before concluding that protocol steps weren't executed. Many steps execute correctly but aren't documented in the final report.
+1. **KG JSON first** — check the knowledge graph before concluding that protocol steps weren't executed. Many steps execute correctly but aren't documented in the final report. If the graph came from `/ob-cq-run` it carries per-node `provenance` and an `execution_log` (tool, params, status, quoted evidence per step); use them as the tool-call history, and read `validation.json` `path_hops` for which gold-standard hops had supporting evidence.
 2. **Report markdown** — evaluate against template and grading standards
 3. **Synapse grounding** (if available) — verify cross-file consistency
 

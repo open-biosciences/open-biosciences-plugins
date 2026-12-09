@@ -369,7 +369,7 @@ Edge Validation:
 | Source           | Target         | Expected Type                       | Found | Match |
 |------------------|----------------|-------------------------------------|-------|-------|
 | CHEMBL:2105648   | HGNC:9866      | biolink:agonist_of                  | Yes   | EXACT |
-| HGNC:9866        | HGNC:171       | biolink:regulates                   | Yes   | EXACT |
+| HGNC:9866        | HGNC:171       | biolink:regulates                   | No    | MISSING |
 | HGNC:171         | MONDO:0007606  | biolink:gene_associated_with_condition | Yes | EXACT |
 ```
 
@@ -388,10 +388,16 @@ Compare the overall mechanism path:
 Gold Standard Path:
   Drug(Palovarotene) --[agonist]--> Protein(RARG) --[regulates]--> Protein(ACVR1) --[causes]--> Disease(FOP)
 
-Discovered Path:
-  Drug(CHEMBL:2105648) --[AGONIST]--> Protein(CHEMBL:2003/HGNC:9866) --[regulates BMP signaling]--> Protein(HGNC:171) --[gene_associated_with_condition]--> Disease(MONDO:0007606)
+Hop evidence (from a live run; each hop cites execution_log steps):
+  1. Palovarotene --agonist--> RARG        step 3: get_mechanism -> mechanism_of_action "Retinoic acid receptor gamma agonist",
+                                             target_chembl_id CHEMBL2003 (target_name null); step 7: hgnc_get_gene -> RARG, retinoic acid receptor gamma
+                                             SUPPORTED (matched by name text; CHEMBL2003 was not mapped to HGNC)
+  2. RARG --regulates--> ACVR1             no workflow step returns evidence for this hop
+                                             UNVERIFIED
+  3. ACVR1 --associated with--> FOP        step 8: opentargets_get_associations -> MONDO_0007606, score 0.816
+                                             SUPPORTED
 
-Path Verdict: VALIDATED (all hops confirmed by API evidence)
+Path Verdict: PARTIAL (2 of 3 hops supported by quoted tool output; hop 2 unverified)
 ```
 
 **Per-hop evidence rule**: a hop counts as confirmed only if you quote the tool output (tool name, parameters, and the returned field or text) that supports it. The gold standard tells you what to look for; it is not evidence. Cite the matching `execution_log` entry for each hop (see "Provenance fields" under Step 5). If you cannot quote supporting output for a hop, mark it unverified and do not give VALIDATED.
@@ -409,10 +415,10 @@ Compute a validation score for the CQ:
 ```
 CQ Validation Score:
   Entity Resolution:  4/4  (100%)
-  Edge Discovery:     3/3  (100%)
-  Path Validation:    VALIDATED
-  Steps Completed:    6/6  (100%)
-  Overall:            PASS
+  Edge Discovery:     2/3  (67%)
+  Path Validation:    PARTIAL
+  Steps Completed:    8/8  (100%)
+  Overall:            PARTIAL PASS
 ```
 
 Thresholds:
@@ -442,7 +448,7 @@ Build the graph from execution results:
 graph_data = {
     "cq_id": "cq1",
     "question": "By what mechanism does Palovarotene treat FOP?",
-    "validation_status": "PASS",
+    "validation_status": "PARTIAL PASS",
     "execution_date": "2026-03-02",
     "nodes": [
         {
@@ -492,7 +498,7 @@ graph_data = {
     "metadata": {
         "source_dataset": "open-biosciences/biosciences-competency-questions-sample",
         "tools_used": ["chembl_search_compounds", "chembl_get_compound", "hgnc_get_gene", "opentargets_get_associations"],
-        "validation_score": {"entities": "4/4", "edges": "3/3", "path": "VALIDATED"}
+        "validation_score": {"entities": "4/4", "edges": "2/3", "path": "PARTIAL"}
     }
 }
 ```
@@ -503,6 +509,7 @@ graph_data = {
 - `execution_log` has one entry per workflow step with `tool`, `params`, `status` and a short quoted `evidence` excerpt from the tool output. The path verdict in Step 4 cites these entries; a hop with no `evidence` entry is unverified.
 - The example above shows one `execution_log` entry for brevity; log one entry per workflow step.
 - Node `provenance` is separate from edge `source`/`target`, which are node IDs.
+- `validation.json` carries `path_hops`: one entry per gold-standard hop with `status` (SUPPORTED / UNVERIFIED / CONTRADICTED) and `evidence_steps`, the `execution_log` step numbers that support it. A hop with an empty `evidence_steps` list is UNVERIFIED and caps the path verdict at PARTIAL.
 - Keep excerpts short (a field or sentence, not the full response).
 
 ### Local File Persistence
@@ -533,7 +540,12 @@ with open(f"{output_dir}/validation.json", "w") as f:
         "execution_date": graph_data["execution_date"],
         "validation_status": graph_data["validation_status"],
         "entity_scores": graph_data["metadata"]["validation_score"],
-        "discrepancies": []
+        "path_hops": [
+            {"from": "CHEMBL:2105648", "to": "HGNC:9866", "type": "biolink:agonist_of", "status": "SUPPORTED", "evidence_steps": [3, 7]},
+            {"from": "HGNC:9866", "to": "HGNC:171", "type": "biolink:regulates", "status": "UNVERIFIED", "evidence_steps": [], "note": "no workflow step returns evidence"},
+            {"from": "HGNC:171", "to": "MONDO:0007606", "type": "biolink:gene_associated_with_condition", "status": "SUPPORTED", "evidence_steps": [8]}
+        ],
+        "discrepancies": ["hop HGNC:9866 -> HGNC:171 (regulates) has no supporting workflow step; add a step or mark the hop literature-derived in the catalog"]
     }, f, indent=2)
 ```
 
@@ -687,7 +699,7 @@ When running all CQs, produce a summary table after individual reports:
 
 | CQ | Category | Entities | Edges | Path | Steps | Overall |
 |----|----------|----------|-------|------|-------|---------|
-| cq1 | FOP Mechanism | 4/4 (100%) | 3/3 (100%) | VALIDATED | 6/6 | PASS |
+| cq1 | FOP Mechanism | 4/4 (100%) | 2/3 (67%) | PARTIAL | 8/8 | PARTIAL PASS |
 | cq2 | FOP Repurposing | 3/4 (75%) | 2/3 (67%) | PARTIAL | 4/5 | PARTIAL |
 | ... | ... | ... | ... | ... | ... | ... |
 
@@ -710,11 +722,11 @@ validation_records = [
     {
         "cq_id": "cq1",
         "execution_date": "2026-03-02",
-        "overall_status": "PASS",
+        "overall_status": "PARTIAL PASS",
         "entity_score": "4/4",
-        "edge_score": "3/3",
-        "path_verdict": "VALIDATED",
-        "steps_completed": "6/6",
+        "edge_score": "2/3",
+        "path_verdict": "PARTIAL",
+        "steps_completed": "8/8",
         "duration_seconds": 5.3,
         "discrepancies": [],
         "graph_json": json.dumps(graph_data),
