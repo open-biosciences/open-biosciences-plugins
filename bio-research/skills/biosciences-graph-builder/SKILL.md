@@ -225,7 +225,7 @@ Call `biosciences-mcp:clinicaltrials_search_trials` with: {"query": "fibrodyspla
 {
   "entities": [
     {"mention": "TP53", "type": "Gene", "curie": "HGNC:11998", "symbol": "TP53", "status": "resolved"},
-    {"mention": "FOP", "type": "Disease", "curie": "MONDO:0018875", "status": "resolved"}
+    {"mention": "FOP", "type": "Disease", "curie": "MONDO:0007606", "status": "resolved"}
   ],
   "unresolved": []
 }
