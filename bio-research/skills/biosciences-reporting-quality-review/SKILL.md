@@ -26,7 +26,7 @@ Structured evaluation framework for assessing Fuzzy-to-Fact life sciences report
 **Required reads** (in order):
 1. The report markdown file being reviewed
 2. Associated knowledge graph JSON file (if exists) — usually `{report-name}-knowledge-graph.json`, or `.ob-cq/{cq_id}/results.json` from `/ob-cq-run`
-2b. `.ob-cq/{cq_id}/validation.json`, if the graph came from `/ob-cq-run`: its `path_hops` say which gold-standard hops had supporting evidence and which `execution_log` steps support each
+2b. `.ob-cq/{cq_id}/validation.json`, if the graph came from `/ob-cq-run`: its `path_hops` say which gold-standard hops had supporting evidence and which `execution_log` steps support each. Count them against the CQ's `biolink_edges`, since a hop dropped from the list cannot be caught from the files alone
 3. The biosciences-graph-builder skill (invoke via Skill tool or read from `.claude/skills/biosciences-graph-builder/SKILL.md`)
 4. The biosciences-reporting skill (invoke via Skill tool or read from `.claude/skills/biosciences-reporting/SKILL.md`)
 

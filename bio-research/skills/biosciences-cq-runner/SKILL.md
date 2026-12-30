@@ -408,7 +408,7 @@ Path verdicts:
 - **REFUTED**: API evidence contradicts the gold standard path
 - **INCONCLUSIVE**: Not enough data to confirm or deny
 
-Set the verdict from the hop statuses in `validation.json` `path_hops`: all SUPPORTED gives VALIDATED, any CONTRADICTED gives REFUTED, no hop SUPPORTED gives INCONCLUSIVE, and anything else gives PARTIAL. `path_hops` lists every gold-standard hop, so its length equals the denominator of the edge score.
+Set the verdict from the hop statuses in `validation.json` `path_hops`: all SUPPORTED gives VALIDATED, any CONTRADICTED gives REFUTED, no hop SUPPORTED gives INCONCLUSIVE, and anything else gives PARTIAL. `path_hops` lists every gold-standard hop once, so its length equals the denominator of the edge score and the number of SUPPORTED hops equals the numerator. Always write that score as `N/M`. A CQ with no `biolink_edges` at all (cq3, cq12, cq13, cq15) has no hops to list: write `path_hops: []` and an edge score of `0/0`.
 
 ### Scoring
 
@@ -511,7 +511,7 @@ graph_data = {
 
 - Every node carries a `provenance` list naming the tool calls (LOCATE and RETRIEVE) that produced it.
 - `execution_log` has one entry per workflow step with `tool`, `params`, `status` and a short quoted `evidence` excerpt from the tool output. The path verdict in Step 4 cites these entries; a hop with no `evidence` entry is unverified.
-- The example above shows one `execution_log` entry for brevity; log one entry per tool call. A run can hold more entries than the CQ has `workflow_steps`: the cq1 live run needed 8 for a 6-step CQ, because RARG had to be resolved with `hgnc_search_genes` and `hgnc_get_gene`, which the CQ's steps do not include.
+- The example above shows one `execution_log` entry for brevity; log one entry per tool call. A run can hold more entries than the CQ has `workflow_steps`: the cq1 live run needed 8 for a 6-step CQ, because its steps resolve only ACVR1, so RARG took a further `hgnc_search_genes` and `hgnc_get_gene`.
 - Every entry needs `evidence`, failed ones included: for a SKIP or WARN step record the error text or "No results found", so the log shows what was tried.
 - `entities.json` and `edges.json` are copies of the graph's `nodes` and `edges`, and `validation_status` and the path verdict appear in both `results.json` and `validation.json`. Write them from the same objects; the reviewer reads whichever file is to hand.
 - Node `provenance` is separate from edge `source`/`target`, which are node IDs.

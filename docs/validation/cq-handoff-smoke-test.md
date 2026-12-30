@@ -1,5 +1,7 @@
 # CQ runner -> reviewer handoff smoke test
 
+The contract checker tests internal consistency only: it never sees the CQ definition, so comparing `path_hops` with the CQ's `biolink_edges` stays the reviewer's job.
+
 Purpose: show that what `/ob-cq-run` persists is sufficient for `/ob-review` (Dimensions 1, 3, 4 and the per-hop evidence rule) without needing the report text. One CQ, run once, live. Not a performance or regression suite.
 
 ## Inputs
@@ -12,7 +14,7 @@ Purpose: show that what `/ob-cq-run` persists is sufficient for `/ob-review` (Di
 |---|-------|--------|-----------|
 | 1 | Preflight | `hgnc_search_genes("TP53", slim, page_size 1)` | tool answers |
 | 2 | Run | Execute the 6 workflow steps with live MCP tools; write `results.json`, `entities.json`, `edges.json`, `validation.json` per the runner skill | all four files written; each step has a status |
-| 3 | Contract check | `python3 docs/validation/check_cq_handoff.py <.ob-cq/cq1> --skills bio-research/skills` | exit 0 |
+| 3 | Contract check | `python3 docs/validation/check_cq_handoff.py <.ob-cq/cq1> --skills bio-research/skills` | exit 0 (exit 1 lists contract violations; exit 2 means the check could not run, for example a missing or malformed file) |
 | 4 | Mutation | Copy the output, delete one node's `provenance`, re-run the check | exit 1 and the missing node is named |
 | 5 | Report | Format the graph as a Template 6 report per `biosciences-reporting` (the `/ob-report` step) | report exists |
 | 6 | Review | Apply `biosciences-reporting-quality-review` Phases 1-5 using the persisted graph; answer Dimensions 1, 3, 4 | each is decided from `provenance`/`execution_log`, not inferred from the report |

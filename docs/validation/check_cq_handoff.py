@@ -4,10 +4,15 @@
 Usage: check_cq_handoff.py <.ob-cq/cq_id dir> [--skills <bio-research/skills dir>]
 Exit 0 = contract satisfied, 1 = violations (listed), 2 = cannot run (bad arguments or
 unreadable files). Static checks only; no network.
+
+Limit: this checks that the persisted files agree with each other and with the per-hop
+evidence rule. It cannot see the CQ definition, so it cannot tell that a hop is missing
+from path_hops if the edge score was lowered to match. The reviewer still has to compare
+path_hops with the CQ's own biolink_edges.
 """
 import json, re, sys, pathlib
 
-USAGE = __doc__.strip().splitlines()[2]
+USAGE = next(l for l in __doc__.splitlines() if l.startswith("Usage:"))
 
 
 def die(msg):
@@ -17,9 +22,11 @@ def die(msg):
 
 
 def parse_args(argv):
-    if not argv or argv[0] in ("-h", "--help"):
+    if not argv:
+        die("no .ob-cq/<cq_id> directory given")
+    if argv[0] in ("-h", "--help"):
         print(USAGE)
-        sys.exit(0 if argv else 2)
+        sys.exit(0)
     target, skills, rest = None, None, list(argv)
     while rest:
         a = rest.pop(0)
@@ -71,7 +78,7 @@ def main():
     chk(isinstance(r.get("edges"), list), "results.json has an edges list")
     chk(bool(log), "results.json has a non-empty execution_log")
 
-    ids = {n.get("id") for n in nodes if isinstance(n, dict)}
+    ids = {n["id"] for n in nodes if isinstance(n, dict) and isinstance(n.get("id"), str)}
     for i, n in enumerate(nodes):
         if not isinstance(n, dict):
             bad.append(f"node #{i + 1} is not an object")
@@ -99,12 +106,17 @@ def main():
         if not isinstance(e, dict):
             bad.append("every execution_log entry is an object")
             continue
-        status_of[e.get("step")] = str(e.get("status", "")).upper()
-        for k in ("step", "phase", "tool", "params", "status", "evidence"):
+        if isinstance(e.get("step"), int):
+            status_of[e["step"]] = str(e.get("status", "")).upper()
+        for k in ("step", "phase", "tool", "status", "evidence"):
             chk(k in e and e[k] not in (None, "", [], {}),
                 f"log step {e.get('step')} has {k}"
                 + (" (for a SKIP or WARN step, record the error text or \"No results found\")"
-                   if k == "evidence" and str(e.get("status", "")).upper() not in ("PASS", "") else ""))
+                   if k == "evidence" and not str(e.get("status", "")).upper().startswith("PASS")
+                   and e.get("status") else ""))
+        # a no-argument call is legitimate (e.g. clinicaltrials_search_trials()), so params
+        # must be present but may be empty
+        chk("params" in e and isinstance(e["params"], (dict, list)), f"log step {e.get('step')} has params")
 
     # provenance tool names must appear in the log (consistency)
     tools = {e.get("tool") for e in log if isinstance(e, dict)}
@@ -133,11 +145,20 @@ def main():
 
     # per-hop rule: validation.json must map each path hop to log steps
     hops = v.get("path_hops")
-    chk(isinstance(hops, list) and bool(hops), "validation.json has path_hops (hop -> execution_log steps)")
+    chk(isinstance(hops, list), "validation.json has a path_hops list (hop -> execution_log steps)")
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", str(rpath.get("edges", "")))
+    chk(m is not None,
+        f"metadata.validation_score.edges is an N/M edge score (found {rpath.get('edges')!r})")
+    if isinstance(hops, list) and not hops:
+        # cq3, cq12, cq13 and cq15 define no gold-standard path; an empty list is then honest,
+        # but only if the edge score agrees that there was nothing to match
+        chk(m is not None and m.group(2) == "0",
+            f"path_hops is empty only for a CQ with no gold-standard path (edge score {rpath.get('edges')!r})")
+        print("hops: none declared (no gold-standard path)")
     if isinstance(hops, list) and hops:
-        valid_steps = {s for s in steps if s is not None}
-        passed = {s for s, st in status_of.items() if st == "PASS"}
-        statuses = []
+        valid_steps = {s for s in steps if isinstance(s, int)}
+        passed = {s for s, st in status_of.items() if st.startswith("PASS")}
+        statuses, seen = [], set()
         for h in hops:
             if not isinstance(h, dict):
                 bad.append("every path_hops entry is an object")
@@ -146,23 +167,28 @@ def main():
             statuses.append(st)
             name = f"hop {h.get('from')}->{h.get('to')}"
             chk(bool(h.get("from")) and bool(h.get("to")), f"{name} names both endpoints")
+            key = (str(h.get("from")), str(h.get("to")), str(h.get("type")))
+            chk(key not in seen, f"{name} ({h.get('type')}) appears once in path_hops")
+            seen.add(key)
             chk(st in ("SUPPORTED", "UNVERIFIED", "CONTRADICTED"), f"{name} has a valid status")
             if st in ("SUPPORTED", "CONTRADICTED"):
-                es = es if isinstance(es, list) else []
+                es = [s for s in es if isinstance(s, int)] if isinstance(es, list) else []
                 chk(bool(es) and set(es) <= valid_steps, f"{name} {st} cites valid execution_log steps")
                 chk(set(es) <= passed, f"{name} {st} cites steps that succeeded")
             if st == "SUPPORTED":
                 chk(h.get("from") in ids and h.get("to") in ids, f"{name} SUPPORTED has both endpoints as nodes")
-                chk(any(e.get("source") == h.get("from") and e.get("target") == h.get("to")
-                        for e in edges if isinstance(e, dict)),
-                    f"{name} SUPPORTED is in the discovered edges")
+                match = [e for e in edges if isinstance(e, dict)
+                         and e.get("source") == h.get("from") and e.get("target") == h.get("to")]
+                chk(bool(match), f"{name} SUPPORTED is in the discovered edges")
+                chk(not match or not h.get("type") or any(e.get("type") == h.get("type") for e in match),
+                    f"{name} SUPPORTED matches the edge type {h.get('type')!r} "
+                    f"(graph has {[e.get('type') for e in match]})")
             if st == "UNVERIFIED":
                 chk(not es, f"{name} UNVERIFIED has no evidence_steps")
                 chk(not any(e.get("source") == h.get("from") and e.get("target") == h.get("to")
                             for e in edges if isinstance(e, dict)),
                     f"{name} UNVERIFIED is absent from the discovered edges")
         # the hop list must cover the whole gold-standard path, not just the supported part
-        m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", str(rpath.get("edges", "")))
         if m:
             chk(len(hops) == int(m.group(2)),
                 f"path_hops covers every gold-standard hop ({len(hops)} listed, edge score claims {m.group(2)})")
