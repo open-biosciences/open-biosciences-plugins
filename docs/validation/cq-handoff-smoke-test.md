@@ -38,6 +38,6 @@ Slash commands are not invoked: the skill files are followed directly by one ses
 Findings:
 1. **Fixed:** the runner skill did not define the hop-to-evidence mapping the reviewer needs. Added `path_hops` (status and `evidence_steps` per hop) to `validation.json`.
 2. **Fixed:** the runner examples showed cq1 as VALIDATED with 3/3 edges. Live evidence supports 2 of 3 hops, so the examples now show PARTIAL.
-3. **Catalog, not fixed:** cq1's gold-standard hop RARG regulates ACVR1 has no workflow step that returns evidence, so cq1 can never reach VALIDATED as written. Add a step (for example STRING or BioGRID) or mark the hop literature-derived.
+3. **Catalog, not fixed:** cq1's gold-standard hop RARG regulates ACVR1 has no workflow step that returns evidence, so cq1 can never reach VALIDATED as written. Marking the hop literature-derived is the sounder fix: BioGRID's RARG record lists no ACVR1 partner (checked live), and both BioGRID and STRING return undirected association, which would score TYPE_MISMATCH against `biolink:regulates` rather than confirm it.
 4. **Catalog, not fixed:** the mechanism tool returns the target only as `CHEMBL2003` with a null name. Mapping it to RARG rests on the mechanism text.
 5. **Not tested:** slash-command wiring, the HuggingFace dataset load, and `/ob-publish`.

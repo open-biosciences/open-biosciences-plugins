@@ -408,6 +408,8 @@ Path verdicts:
 - **REFUTED**: API evidence contradicts the gold standard path
 - **INCONCLUSIVE**: Not enough data to confirm or deny
 
+Set the verdict from the hop statuses in `validation.json` `path_hops`: all SUPPORTED gives VALIDATED, any CONTRADICTED gives REFUTED, no hop SUPPORTED gives INCONCLUSIVE, and anything else gives PARTIAL. `path_hops` lists every gold-standard hop, so its length equals the denominator of the edge score.
+
 ### Scoring
 
 Compute a validation score for the CQ:
@@ -480,9 +482,11 @@ graph_data = {
             "provenance": ["opentargets_get_associations(ENSG00000115170)"]
         }
     ],
+    # Discovered edges only: the RARG --regulates--> ACVR1 hop had no supporting
+    # tool output in this run, so it is absent here and recorded as UNVERIFIED in
+    # validation.json path_hops. The gold-standard hops live in path_hops, not here.
     "edges": [
         {"source": "CHEMBL:2105648", "target": "HGNC:9866", "type": "biolink:agonist_of"},
-        {"source": "HGNC:9866", "target": "HGNC:171", "type": "biolink:regulates"},
         {"source": "HGNC:171", "target": "MONDO:0007606", "type": "biolink:gene_associated_with_condition"}
     ],
     "execution_log": [
@@ -497,7 +501,7 @@ graph_data = {
     ],
     "metadata": {
         "source_dataset": "open-biosciences/biosciences-competency-questions-sample",
-        "tools_used": ["chembl_search_compounds", "chembl_get_compound", "hgnc_get_gene", "opentargets_get_associations"],
+        "tools_used": ["chembl_search_compounds", "chembl_get_compound", "get_mechanism", "hgnc_search_genes", "hgnc_get_gene", "opentargets_get_associations"],
         "validation_score": {"entities": "4/4", "edges": "2/3", "path": "PARTIAL"}
     }
 }
@@ -507,7 +511,9 @@ graph_data = {
 
 - Every node carries a `provenance` list naming the tool calls (LOCATE and RETRIEVE) that produced it.
 - `execution_log` has one entry per workflow step with `tool`, `params`, `status` and a short quoted `evidence` excerpt from the tool output. The path verdict in Step 4 cites these entries; a hop with no `evidence` entry is unverified.
-- The example above shows one `execution_log` entry for brevity; log one entry per workflow step.
+- The example above shows one `execution_log` entry for brevity; log one entry per tool call. A run can hold more entries than the CQ has `workflow_steps`: the cq1 live run needed 8 for a 6-step CQ, because RARG had to be resolved with `hgnc_search_genes` and `hgnc_get_gene`, which the CQ's steps do not include.
+- Every entry needs `evidence`, failed ones included: for a SKIP or WARN step record the error text or "No results found", so the log shows what was tried.
+- `entities.json` and `edges.json` are copies of the graph's `nodes` and `edges`, and `validation_status` and the path verdict appear in both `results.json` and `validation.json`. Write them from the same objects; the reviewer reads whichever file is to hand.
 - Node `provenance` is separate from edge `source`/`target`, which are node IDs.
 - `validation.json` carries `path_hops`: one entry per gold-standard hop with `status` (SUPPORTED / UNVERIFIED / CONTRADICTED) and `evidence_steps`, the `execution_log` step numbers that support it. A hop with an empty `evidence_steps` list is UNVERIFIED and caps the path verdict at PARTIAL.
 - Keep excerpts short (a field or sentence, not the full response).
@@ -728,7 +734,7 @@ validation_records = [
         "path_verdict": "PARTIAL",
         "steps_completed": "8/8",
         "duration_seconds": 5.3,
-        "discrepancies": [],
+        "discrepancies": ["hop HGNC:9866 -> HGNC:171 (regulates) has no supporting workflow step"],
         "graph_json": json.dumps(graph_data),
         "report_markdown": report_text
     }

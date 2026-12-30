@@ -25,7 +25,8 @@ Structured evaluation framework for assessing Fuzzy-to-Fact life sciences report
 
 **Required reads** (in order):
 1. The report markdown file being reviewed
-2. Associated knowledge graph JSON file (if exists) — usually `{report-name}-knowledge-graph.json`
+2. Associated knowledge graph JSON file (if exists) — usually `{report-name}-knowledge-graph.json`, or `.ob-cq/{cq_id}/results.json` from `/ob-cq-run`
+2b. `.ob-cq/{cq_id}/validation.json`, if the graph came from `/ob-cq-run`: its `path_hops` say which gold-standard hops had supporting evidence and which `execution_log` steps support each
 3. The biosciences-graph-builder skill (invoke via Skill tool or read from `.claude/skills/biosciences-graph-builder/SKILL.md`)
 4. The biosciences-reporting skill (invoke via Skill tool or read from `.claude/skills/biosciences-reporting/SKILL.md`)
 
@@ -122,7 +123,7 @@ Because the tree is priority-ordered, a mechanism-first report that is organised
 
 #### Dimension 3: LOCATE→RETRIEVE
 - **Check report citations**: Do they show both `search` and `get` tool calls?
-- **Check knowledge graph provenance**: the entity's `provenance` list should reference both steps; if the graph has an `execution_log` (written by `/ob-cq-run`), use it as the tool-call history
+- **Check knowledge graph provenance**: the entity's `provenance` list should reference both steps; if the graph has an `execution_log` (written by `/ob-cq-run`), use it as the tool-call history, and read `validation.json` `path_hops` for the hop-to-step mapping
 - **If only RETRIEVE cited**: Check if LOCATE occurred but wasn't documented (presentation gap)
 
 #### Dimension 4: Disease CURIE

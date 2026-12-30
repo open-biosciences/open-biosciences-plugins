@@ -26,9 +26,10 @@ If paths are not provided, use artifacts from the current conversation context.
 
 This command requires:
 - **Report markdown** — the formatted report from `/ob-report` or the publication pipeline
-- **KG JSON** — the knowledge graph from `/ob-research` Phase 6a output
+- **KG JSON** — the knowledge graph from `/ob-research` Phase 6a output, or `.ob-cq/{cq_id}/results.json` from `/ob-cq-run`
 
 Optional:
+- **`validation.json`** — from the same `.ob-cq/{cq_id}/` directory, for `path_hops` (which gold-standard hops had supporting evidence)
 - **Synapse grounding document** — if available from `/ob-publish` Stage 1b
 
 ## Workflow
