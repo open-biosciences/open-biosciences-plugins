@@ -1,6 +1,6 @@
 # CQ runner -> reviewer handoff smoke test
 
-The contract checker tests internal consistency only: it never sees the CQ definition, so comparing `path_hops` with the CQ's `biolink_edges` stays the reviewer's job.
+The contract checker tests internal consistency only: it never sees the CQ definition, so comparing `path_hops` hop by hop with the CQ's `biolink_edges` stays the reviewer's job. A hop dropped, invented or relabelled, or a whole path dropped with a `0/0` edge score, is consistent on its face.
 
 Purpose: show that what `/ob-cq-run` persists is sufficient for `/ob-review` (Dimensions 1, 3, 4 and the per-hop evidence rule) without needing the report text. One CQ, run once, live. Not a performance or regression suite.
 
@@ -36,6 +36,8 @@ Slash commands are not invoked: the skill files are followed directly by one ses
 | 4 Mutation | Dropping one node's `provenance`: caught and named. Claiming path VALIDATED with an unverified hop: caught |
 | 5 Report | Template 6 report written from the graph, citing only RETRIEVE calls |
 | 6 Review | Dim 1 PASS (4 primary entities resolved). Dim 3 decided from the graph: LOCATE and RETRIEVE present for drug and both genes, so the report's missing search citations are a presentation gap (PARTIAL), not a protocol failure; disease CURIE came from `opentargets_get_associations`, the documented pattern. Dim 4 N/A: `execution_log` shows no drug or trial discovery tool (Template 6) |
+
+Checker re-run 2026-12-30 (no new live CQ run): the stages above were not repeated, but the contract checker was hardened and re-tested on samples rebuilt from the runner skill plus 60 mutations and attacks, including the two mutations logged at stage 4. A consistent sample gives PASS 108 / FAIL 0; honest shapes that the first version rejected (a CQ with no gold-standard path, a no-argument tool call, a TYPE_MISMATCH hop) now pass, and the dishonest ones listed under Limits above are the only ones that still do.
 
 Findings:
 1. **Fixed:** the runner skill did not define the hop-to-evidence mapping the reviewer needs. Added `path_hops` (status and `evidence_steps` per hop) to `validation.json`.

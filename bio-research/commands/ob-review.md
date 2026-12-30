@@ -29,7 +29,7 @@ This command requires:
 - **KG JSON** — the knowledge graph from `/ob-research` Phase 6a output, or `.ob-cq/{cq_id}/results.json` from `/ob-cq-run`
 
 Optional:
-- **`validation.json`** — from the same `.ob-cq/{cq_id}/` directory, for `path_hops` (which gold-standard hops had supporting evidence). Check it against the CQ's own `biolink_edges`: a hop left out of the list is the one failure the contract checker cannot see.
+- **`validation.json`** — from the same `.ob-cq/{cq_id}/` directory, for `path_hops` (which gold-standard hops had supporting evidence). Check it hop by hop against the CQ's own `biolink_edges`: the contract checker never sees the CQ, so a hop that was dropped, invented or relabelled reads as consistent to it.
 - **Synapse grounding document** — if available from `/ob-publish` Stage 1b
 
 ## Workflow

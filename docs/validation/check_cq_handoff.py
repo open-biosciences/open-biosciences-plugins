@@ -6,13 +6,16 @@ Exit 0 = contract satisfied, 1 = violations (listed), 2 = cannot run (bad argume
 unreadable files). Static checks only; no network.
 
 Limit: this checks that the persisted files agree with each other and with the per-hop
-evidence rule. It cannot see the CQ definition, so it cannot tell that a hop is missing
-from path_hops if the edge score was lowered to match. The reviewer still has to compare
-path_hops with the CQ's own biolink_edges.
+evidence rule. It cannot see the CQ definition, so it cannot tell whether path_hops is
+the CQ's real gold-standard path: a hop dropped with the edge score lowered to match, a
+hop replaced by an invented one, an endpoint relabelled, or every hop dropped with a 0/0
+score all read as consistent. Comparing path_hops with the CQ's own biolink_edges, one
+hop at a time, stays the reviewer's job.
 """
 import json, re, sys, pathlib
 
-USAGE = next(l for l in __doc__.splitlines() if l.startswith("Usage:"))
+USAGE = next((l for l in (__doc__ or "").splitlines() if l.startswith("Usage:")),
+             "Usage: check_cq_handoff.py <.ob-cq/cq_id dir> [--skills <skills dir>]")
 
 
 def die(msg):
@@ -57,6 +60,8 @@ def load(d, name, expect=dict):
         die(f"missing {p}")
     except json.JSONDecodeError as e:
         die(f"{p} is not valid JSON: {e}")
+    except OSError as e:
+        die(f"cannot read {p}: {e}")
     if not isinstance(v, expect):
         die(f"{p} must contain a JSON {'object' if expect is dict else 'array'}")
     return v
@@ -112,8 +117,8 @@ def main():
             chk(k in e and e[k] not in (None, "", [], {}),
                 f"log step {e.get('step')} has {k}"
                 + (" (for a SKIP or WARN step, record the error text or \"No results found\")"
-                   if k == "evidence" and not str(e.get("status", "")).upper().startswith("PASS")
-                   and e.get("status") else ""))
+                   if k == "evidence" and e.get("status")
+                   and not str(e.get("status", "")).upper().startswith(("PASS", "SUCCESS")) else ""))
         # a no-argument call is legitimate (e.g. clinicaltrials_search_trials()), so params
         # must be present but may be empty
         chk("params" in e and isinstance(e["params"], (dict, list)), f"log step {e.get('step')} has params")
@@ -146,18 +151,23 @@ def main():
     # per-hop rule: validation.json must map each path hop to log steps
     hops = v.get("path_hops")
     chk(isinstance(hops, list), "validation.json has a path_hops list (hop -> execution_log steps)")
-    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", str(rpath.get("edges", "")))
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*(?:\(\s*\d+(?:\.\d+)?\s*%\s*\))?\s*", str(rpath.get("edges", "")))
     chk(m is not None,
         f"metadata.validation_score.edges is an N/M edge score (found {rpath.get('edges')!r})")
+    chk(rpath.get("path") in ("VALIDATED", "PARTIAL", "REFUTED", "INCONCLUSIVE"),
+        f"path verdict is one of VALIDATED / PARTIAL / REFUTED / INCONCLUSIVE (found {rpath.get('path')!r})")
     if isinstance(hops, list) and not hops:
         # cq3, cq12, cq13 and cq15 define no gold-standard path; an empty list is then honest,
         # but only if the edge score agrees that there was nothing to match
         chk(m is not None and m.group(2) == "0",
             f"path_hops is empty only for a CQ with no gold-standard path (edge score {rpath.get('edges')!r})")
+        chk(rpath.get("path") == "INCONCLUSIVE",
+            f"with no gold-standard hops the path verdict is INCONCLUSIVE (found {rpath.get('path')!r})")
         print("hops: none declared (no gold-standard path)")
     if isinstance(hops, list) and hops:
         valid_steps = {s for s in steps if isinstance(s, int)}
-        passed = {s for s, st in status_of.items() if st.startswith("PASS")}
+        passed = {s for s, st in status_of.items()
+                  if st.startswith("PASS") or st.startswith("SUCCESS")}
         statuses, seen = [], set()
         for h in hops:
             if not isinstance(h, dict):
@@ -174,7 +184,8 @@ def main():
             if st in ("SUPPORTED", "CONTRADICTED"):
                 es = [s for s in es if isinstance(s, int)] if isinstance(es, list) else []
                 chk(bool(es) and set(es) <= valid_steps, f"{name} {st} cites valid execution_log steps")
-                chk(set(es) <= passed, f"{name} {st} cites steps that succeeded")
+                chk(set(es) <= passed, f"{name} {st} cites steps that succeeded "
+                    f"(cited {es}, statuses {[status_of.get(s) for s in es]})")
             if st == "SUPPORTED":
                 chk(h.get("from") in ids and h.get("to") in ids, f"{name} SUPPORTED has both endpoints as nodes")
                 match = [e for e in edges if isinstance(e, dict)
@@ -184,10 +195,16 @@ def main():
                     f"{name} SUPPORTED matches the edge type {h.get('type')!r} "
                     f"(graph has {[e.get('type') for e in match]})")
             if st == "UNVERIFIED":
-                chk(not es, f"{name} UNVERIFIED has no evidence_steps")
+                # it may cite the steps that were tried and returned nothing useful, but
+                # those steps must exist
+                es = [s for s in es if isinstance(s, int)] if isinstance(es, list) else []
+                chk(set(es) <= valid_steps, f"{name} UNVERIFIED cites valid execution_log steps")
+                # an edge of the hop's own type would make it supported; an edge of another
+                # type is a TYPE_MISMATCH and leaves the hop unverified
                 chk(not any(e.get("source") == h.get("from") and e.get("target") == h.get("to")
+                            and (not h.get("type") or e.get("type") == h.get("type"))
                             for e in edges if isinstance(e, dict)),
-                    f"{name} UNVERIFIED is absent from the discovered edges")
+                    f"{name} UNVERIFIED has no matching edge of its own type in the graph")
         # the hop list must cover the whole gold-standard path, not just the supported part
         if m:
             chk(len(hops) == int(m.group(2)),
