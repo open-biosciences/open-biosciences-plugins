@@ -263,7 +263,7 @@ Call `biosciences-mcp:chembl_get_compound` with: {"chembl_id": "CHEMBL3137309"}
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:opentargets_get_associations` with: {"ensembl_id": "ENSG00000115170"}
+Call `biosciences-mcp:opentargets_get_associations` with: {"target_id": "ENSG00000115170"}
 → Returns diseases with MONDO/EFO/Orphanet IDs + association scores
 → Pick the highest-scoring disease matching the user's query
 → Record disease CURIE (e.g., MONDO:0007606 for FOP) for Phase 4a/4b
@@ -296,14 +296,14 @@ curl -s -X POST "https://api.platform.opentargets.org/api/v4/graphql" \
 PRIMARY (MCP tool):
 ```
 Call `biosciences-mcp:string_search_proteins` with: {"query": "TP53", "species": 9606}
-→ Returns: 9606.ENSP00000269305
+→ Returns: STRING:9606.ENSP00000269305
 ```
 
 **RETRIEVE** protein interactions:
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:string_get_interactions` with: {"string_id": "9606.ENSP00000269305", "species": 9606, "required_score": 700}
+Call `biosciences-mcp:string_get_interactions` with: {"string_id": "STRING:9606.ENSP00000269305", "required_score": 700}
 → Returns: MDM2 (0.999), SIRT1 (0.999), ATM (0.995), BCL2
 ```
 
@@ -318,7 +318,7 @@ Call `biosciences-mcp:wikipathways_get_pathways_for_gene` with: {"gene_id": "TP5
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:opentargets_get_associations` with: {"ensembl_id": "ENSG00000141510"}
+Call `biosciences-mcp:opentargets_get_associations` with: {"target_id": "ENSG00000141510"}
 → Returns associated diseases with scores
 ```
 

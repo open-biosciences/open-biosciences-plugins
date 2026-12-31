@@ -39,7 +39,7 @@ curl -s -X POST "https://api.platform.opentargets.org/api/v4/graphql" \
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:opentargets_get_associations` with: {"ensembl_id": "ENSG00000141510"}
+Call `biosciences-mcp:opentargets_get_associations` with: {"target_id": "ENSG00000141510"}
 → Returns: associated diseases with scores and evidence types
 ```
 
@@ -234,7 +234,7 @@ curl -s "https://clinicaltrials.gov/api/v2/studies/NCT00461032?format=json" \
 
 ```
 # Step 1: RETRIEVE — Get target-disease association score (MCP)
-Call `biosciences-mcp:opentargets_get_associations` with: {"ensembl_id": "ENSG00000171791"}
+Call `biosciences-mcp:opentargets_get_associations` with: {"target_id": "ENSG00000171791"}
 
 # Step 2: RETRIEVE — Check tractability (curl — no MCP tool for this)
 curl -s -X POST "https://api.platform.opentargets.org/api/v4/graphql" \
