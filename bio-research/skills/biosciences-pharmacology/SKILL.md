@@ -37,7 +37,7 @@ curl -s "https://www.ebi.ac.uk/chembl/api/data/molecule/search?q=venetoclax&form
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:chembl_get_compound` with: {"chembl_id": "CHEMBL3137309"}
+Call `biosciences-mcp:chembl_get_compound` with: {"chembl_id": "CHEMBL:3137309"}
 → May return 500 error (common for detail endpoints) — fall back to Open Targets
 ```
 
@@ -243,11 +243,12 @@ curl -s "https://www.ebi.ac.uk/chembl/api/data/drug_indication?molecule_chembl_i
 
 ## ID Format Reference
 
-| Database | API Argument (bare) | Graph CURIE | Example |
-|----------|---------------------|-------------|---------|
-| ChEMBL compound | `CHEMBL3137309` | `CHEMBL:3137309` | Bare for API (no colon) |
-| ChEMBL target | `CHEMBL4860` | `CHEMBL:4860` | Same pattern |
-| PubChem | `2244` (CID) | `PubChem:2244` | Bare numeric for API |
+| Database | MCP tool argument | Curl API | Graph CURIE |
+|----------|-------------------|----------|-------------|
+| ChEMBL compound | `CHEMBL:3137309` | `CHEMBL3137309` | `CHEMBL:3137309` |
+| ChEMBL target | (curl only) | `CHEMBL4860` | `CHEMBL:4860` |
+| PubChem | `PubChem:CID2244` | `2244` | `PubChem:2244` |
+| IUPHAR ligand | `IUPHAR:2713` | `2713` | `IUPHAR:2713` |
 
 ## API Reliability & Fallback Patterns
 

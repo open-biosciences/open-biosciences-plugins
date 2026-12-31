@@ -37,7 +37,7 @@ curl -s "https://rest.uniprot.org/uniprotkb/search?query=gene:TP53+AND+organism_
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:uniprot_get_protein` with: {"uniprot_id": "P04637"}
+Call `biosciences-mcp:uniprot_get_protein` with: {"uniprot_id": "UniProtKB:P04637"}
 → Returns: accession, gene, function text, cross-references
 → Parse function text for interactor mentions and pathway clues
 ```
@@ -177,11 +177,11 @@ curl -s "https://rest.ensembl.org/xrefs/id/ENSP00000269305?content-type=applicat
 
 ## ID Format Reference
 
-| Database | API Argument (bare) | Graph CURIE | Example |
-|----------|---------------------|-------------|---------|
-| UniProt | `P04637` | `UniProtKB:P04637` | Bare accession for API |
-| STRING | `9606.ENSP00000269305` | `STRING:9606.ENSP00000269305` | Species prefix + Ensembl protein |
-| BioGRID | `TP53` (gene symbol) | N/A | Uses gene symbols directly |
+| Database | MCP tool argument | Curl API | Graph CURIE |
+|----------|-------------------|----------|-------------|
+| UniProt | `UniProtKB:P04637` | `P04637` | `UniProtKB:P04637` |
+| STRING | `STRING:9606.ENSP00000269305` | `9606.ENSP00000269305` | `STRING:9606.ENSP00000269305` |
+| BioGRID | `TP53` (gene symbol) | `TP53` | N/A |
 
 ## Rate Limits
 

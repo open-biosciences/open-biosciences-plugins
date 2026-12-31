@@ -163,7 +163,7 @@ curl -s "https://clinicaltrials.gov/api/v2/studies?query.term=AREA[StudyType]INT
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:clinicaltrials_get_trial` with: {"nct_id": "NCT00461032"}
+Call `biosciences-mcp:clinicaltrials_get_trial` with: {"nct_id": "NCT:00461032"}
 → Returns: title, status, phase, conditions, interventions
 ```
 
@@ -184,7 +184,7 @@ curl -s "https://clinicaltrials.gov/api/v2/studies/NCT00461032?format=json" \
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:clinicaltrials_get_trial_locations` with: {"nct_id": "NCT00461032"}
+Call `biosciences-mcp:clinicaltrials_get_trial_locations` with: {"nct_id": "NCT:00461032"}
 → Returns: trial site locations
 ```
 
@@ -222,11 +222,11 @@ curl -s "https://clinicaltrials.gov/api/v2/studies/NCT00461032?format=json" \
 
 ## ID Format Reference
 
-| Database | API Argument | Graph CURIE | Example |
-|----------|-------------|-------------|---------|
-| Open Targets (target) | `ENSG00000141510` | `ENSG00000141510` | Ensembl gene ID |
-| Open Targets (disease) | `EFO_0000305` | `EFO:0000305` | EFO with underscore for API |
-| ClinicalTrials.gov | `NCT03312634` | `NCT03312634` | NCT ID (bare) |
+| Database | MCP tool argument | Curl API | Graph CURIE |
+|----------|-------------------|----------|-------------|
+| Open Targets (target) | `ENSG00000141510` | `ENSG00000141510` | `ENSG00000141510` |
+| Open Targets (disease) | `EFO_0000305` | `EFO_0000305` | `EFO:0000305` |
+| ClinicalTrials.gov | `NCT:03312634` | `NCT03312634` | `NCT03312634` |
 
 ## Common Workflows
 
