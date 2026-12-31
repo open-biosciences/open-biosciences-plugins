@@ -165,7 +165,7 @@ curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gene&term
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:entrez_get_gene` with: {"gene_id": "7157"}
+Call `biosciences-mcp:entrez_get_gene` with: {"entrez_id": "NCBIGene:7157"}
 → Returns gene name, description, chromosome location
 ```
 
@@ -179,7 +179,7 @@ curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=gene&id=
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:entrez_get_pubmed_links` with: {"gene_id": "7157"}
+Call `biosciences-mcp:entrez_get_pubmed_links` with: {"entrez_id": "NCBIGene:7157"}
 → Returns linked PubMed article IDs
 ```
 

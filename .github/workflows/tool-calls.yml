@@ -1,0 +1,28 @@
+name: Tool calls
+
+# Every tool call written in the bio-research markdown must match the arguments the
+# servers declare. The argument lists are read from biosciences-mcp main on each run, so
+# there is no copy in this repository. See the script's docstring for its limits.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: open-biosciences/biosciences-mcp
+          path: .biosciences-mcp
+          sparse-checkout: specs/015-fastmcp-4-upgrade/contracts
+      - name: Self-test
+        run: python3 -m unittest discover -s docs/validation
+      - name: Check bio-research
+        run: python3 docs/validation/check_tool_calls.py bio-research --contracts .biosciences-mcp/specs/015-fastmcp-4-upgrade/contracts

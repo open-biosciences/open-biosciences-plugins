@@ -156,7 +156,7 @@ curl -s "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/aspirin/JSON" \
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:pubchem_get_compound` with: {"cid": "2244"}
+Call `biosciences-mcp:pubchem_get_compound` with: {"pubchem_id": "PubChem:CID2244"}
 → Returns: molecular formula, weight, IUPAC name
 ```
 
@@ -186,7 +186,7 @@ curl -s "https://www.guidetopharmacology.org/services/ligands?name=ibuprofen" \
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:iuphar_get_ligand` with: {"ligand_id": "2713"}
+Call `biosciences-mcp:iuphar_get_ligand` with: {"iuphar_id": "IUPHAR:2713"}
 → Returns: target interactions, action types, affinities
 ```
 
