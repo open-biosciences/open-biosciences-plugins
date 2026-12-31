@@ -16,13 +16,12 @@ pairs, with or without the server name in front:
     Call `server:tool` with: {"arg": "value"}
     server:tool(arg="value")
 Each needs a tool the server has, only argument names it declares, every required
-argument, and values of the declared JSON type.
+argument, values of the declared JSON type, and IDs in the format the server accepts.
 
 Limits:
 - A call to a server or tool name that is not in the contracts is printed as NOT CHECKED.
   It does not fail the run, so read those lines.
-- Value formats are not checked. The contracts hold no patterns, so "P04637" where the
-  tool wants "UniProtKB:P04637" is not caught.
+- Only the ID formats in FORMATS are checked, not other values such as a disease_id.
 - Citation shorthand without argument names, such as hgnc_get_gene(HGNC:11998), is only
   counted.
 - Arguments described in prose, or more than 40 characters after the tool name, are not
@@ -42,6 +41,23 @@ JSON_ARGS = re.compile(r"""[^{}()\[\]]{0,40}?(?=\{\s*["}])""")
 WITH = re.compile(r"`?\s+with:\s*`?")
 PAREN_ARGS = re.compile(r"(?=\()|\s(?=\(\w+\s*=)")
 PLACEHOLDER = object()
+# ID formats the biosciences-mcp clients accept, by argument name. The contracts state them
+# only in prose, so add_formats() stops the run if a tool's own text no longer shows one.
+FORMATS = {
+    "chembl_id": r"CHEMBL:\d+",
+    "chembl_ids": r"CHEMBL:\d+",
+    "ensembl_id": r"ENSG\d{11}",
+    "target_id": r"ENSG\d{11}",
+    "transcript_id": r"ENST\d{11}",
+    "entrez_id": r"NCBIGene:\d+",
+    "hgnc_id": r"HGNC:\d+",
+    "iuphar_id": r"IUPHAR:\d+",
+    "nct_id": r"NCT:\d{8}",
+    "pathway_id": r"WP:WP\d+",
+    "pubchem_id": r"PubChem:CID\d+",
+    "string_id": r"STRING:\d+\.ENSP\d+",
+    "uniprot_id": r"UniProtKB:[A-Z][A-Z0-9]{5,9}",
+}
 
 
 def die(msg):
@@ -62,7 +78,22 @@ def load_contracts(directory):
             die(f"cannot read the tool contract {path}: {e!r}")
         if not servers[server]:
             die(f"the tool contract {path} lists no tools")
+        if server == "biosciences-mcp":  # the edge tools take other formats
+            add_formats(tools, path)
     return servers
+
+
+def add_formats(tools, path):
+    for name, pattern in FORMATS.items():
+        users = [(tool_name, tool) for tool_name, tool in tools.items() if name in tool["params"]]
+        if not users:
+            die(f"{path}: no tool takes {name} any more; update FORMATS")
+        for tool_name, tool in users:
+            text = f"{tool.get('description')} {tool['params'][name].get('description')}"
+            # target_id is described only as an "Ensembl gene ID CURIE", with no example
+            if name != "target_id" and not re.search(pattern, text):
+                die(f"{path}: {tool_name} no longer shows the format {pattern} for {name}; update FORMATS")
+            tool["params"][name]["format"] = pattern
 
 
 def read_parens(text, start):
@@ -107,6 +138,11 @@ def compare(args, params):
         if not any(isinstance(value, TYPES[t]) and (t == "boolean" or not isinstance(value, bool))
                    for t in allowed):
             problems.append(f"argument '{name}' must be {' or '.join(allowed)}, not {value!r}")
+            continue
+        pattern = params[name].get("format")
+        for item in value if isinstance(value, list) else [value]:
+            if pattern and not re.fullmatch(pattern, str(item)):
+                problems.append(f"argument '{name}' must look like {pattern}, not {item!r}")
     return problems
 
 

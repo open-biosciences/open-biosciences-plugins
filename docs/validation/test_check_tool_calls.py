@@ -1,7 +1,10 @@
 """Self-test for check_tool_calls.py: python3 -m unittest discover -s docs/validation"""
+import contextlib
+import io
 import unittest
+import unittest.mock
 
-from check_tool_calls import check_text
+from check_tool_calls import FORMATS, add_formats, check_text
 
 
 def param(kind, required=False):
@@ -12,6 +15,8 @@ SERVERS = {
     "biosciences-mcp": {
         "x_get_gene": {"gene_id": param("string", True), "slim": param("boolean"),
                        "limit": param("integer"), "cursor": param(["string", "null"])},
+        "x_get_protein": {"uniprot_id": {**param("string", True), "format": r"UniProtKB:\w+"}},
+        "x_get_batch": {"ids": {**param("array", True), "format": r"CHEMBL:\d+"}},
     },
     "biosciences-mcp-edge": {"get_screens": {"entrez_id": param("integer", True), "hit_only": param("boolean")}},
 }
@@ -64,6 +69,23 @@ class CheckText(unittest.TestCase):
     def test_wrong_type(self):
         self.assert_fails('Call `biosciences-mcp:x_get_gene` with: {"gene_id": ["A", "B"]}', "'gene_id' must be string")
         self.assert_fails('Call `biosciences-mcp:x_get_gene` with: {"gene_id": "A", "limit": true}', "'limit' must be integer")
+
+    def test_id_format(self):
+        self.assert_ok('Call `biosciences-mcp:x_get_protein` with: {"uniprot_id": "UniProtKB:P04637"}')
+        self.assert_ok("x_get_protein(uniprot_id=N)")
+        self.assert_ok('Call `x_get_batch` with: {"ids": ["CHEMBL:1", "CHEMBL:2"]}')
+        self.assert_fails('Call `biosciences-mcp:x_get_protein` with: {"uniprot_id": "P04637"}', "must look like UniProtKB:")
+        self.assert_fails('Call `x_get_batch` with: {"ids": ["CHEMBL:1", "CHEMBL2"]}', "not 'CHEMBL2'")
+
+    def test_a_format_a_tool_no_longer_shows_stops_the_run(self):
+        shown = {"a": {"description": "e.g. NCT:00000001", "params": {"nct_id": param("string", True)}}}
+        with unittest.mock.patch.dict(FORMATS, {"nct_id": r"NCT:\d{8}"}, clear=True):
+            add_formats(shown, "contract.json")
+            self.assertIn("format", shown["a"]["params"]["nct_id"])
+            changed = {"b": {"description": "e.g. NCT00000001", "params": {"nct_id": param("string", True)}}}
+            for tools in ({**shown, **changed}, {"c": {"description": "e.g. NCT:00000001", "params": {}}}):
+                with self.subTest(tools), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                    add_formats(tools, "contract.json")
 
     def test_unknown_tool_fails_even_when_only_named(self):
         self.assert_fails("| step | `biosciences-mcp:x_get_genes` |", "no such tool")
