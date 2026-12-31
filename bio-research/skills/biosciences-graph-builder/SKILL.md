@@ -141,15 +141,26 @@ Call `biosciences-mcp:hgnc_get_gene` with: {"hgnc_id": "HGNC:171"}
 
 ## CURIE Format Conventions
 
-Two contexts require different ID formats:
+Three contexts require different ID formats:
 
-### API Arguments (bare IDs)
-Use bare IDs matching what the MCP server or API accepts:
-- `"Q04771"` for UniProt
-- `"CHEMBL25"` for ChEMBL compounds
-- `"9606.ENSP00000269305"` for STRING proteins
-- `"ENSG00000141510"` for Ensembl genes
-- `"HGNC:11998"` for HGNC (includes prefix — this is how HGNC API works)
+### MCP Tool Arguments (prefixed IDs)
+Pass the ID a search tool returned. The lookup tools refuse a bare ID:
+- `"UniProtKB:Q04771"` for UniProt
+- `"CHEMBL:25"` for ChEMBL compounds
+- `"STRING:9606.ENSP00000269305"` for STRING proteins
+- `"PubChem:CID2244"` for PubChem and `"IUPHAR:2713"` for IUPHAR
+- `"NCBIGene:7157"` for Entrez genes (the edge tool `get_orcs_essentiality` takes the plain number, `7157`)
+- `"NCT:03312634"` for trials
+- `"WP:WP1742"` for pathways
+- `"HGNC:11998"` for HGNC
+- `"ENSG00000141510"` for Ensembl and Open Targets genes (no prefix)
+
+Cross-references in results use other forms. `uniprot` and `entrez` are bare and `chembl` has no colon, so convert them to the forms above. In gene records, `hgnc` and `ensembl_gene` can be passed as they are.
+
+Two tools want no prefix: `wikipathways_get_pathways_for_gene` takes a symbol or a bare Entrez or Ensembl ID, and returns no pathways, not an error, for a prefixed one. `string_get_network_image_url` takes symbols, or STRING IDs without `STRING:`.
+
+### Curl Fallback (bare IDs)
+The public APIs take their own bare IDs: `P04637`, `CHEMBL25`, `9606.ENSP00000269305`, `7157`, `NCT03312634`, `WP1742`, `11998`.
 
 ### Graph Node IDs (full CURIEs for Graphiti)
 Use `PREFIX:LOCAL_ID` format for persistence:
@@ -247,7 +258,7 @@ Call `biosciences-mcp:hgnc_get_gene` with: {"hgnc_id": "HGNC:11998"}
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:uniprot_get_protein` with: {"uniprot_id": "P04637"}
+Call `biosciences-mcp:uniprot_get_protein` with: {"uniprot_id": "UniProtKB:P04637"}
 → Parse function text for interactor mentions: BAX, BCL2, FAS, MDM2
 ```
 
@@ -255,7 +266,7 @@ Call `biosciences-mcp:uniprot_get_protein` with: {"uniprot_id": "P04637"}
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:chembl_get_compound` with: {"chembl_id": "CHEMBL3137309"}
+Call `biosciences-mcp:chembl_get_compound` with: {"chembl_id": "CHEMBL:3137309"}
 → May return 500 — note failure, continue
 ```
 
@@ -448,7 +459,7 @@ curl -s "https://clinicaltrials.gov/api/v2/studies?query.cond=fibrodysplasia+oss
 
 PRIMARY (MCP tool):
 ```
-Call `biosciences-mcp:clinicaltrials_get_trial` with: {"nct_id": "NCT03312634"}
+Call `biosciences-mcp:clinicaltrials_get_trial` with: {"nct_id": "NCT:03312634"}
 → If "Entity Not Found" → mark as INVALID
 ```
 
@@ -593,16 +604,16 @@ These curl commands are for edge types not covered by MCP tools:
 
 ## Node Types
 
-| Type | CURIE Pattern | API Argument Format |
+| Type | CURIE Pattern | MCP Tool Argument |
 |------|---------------|---------------------|
-| Gene | `HGNC:\d+` | `"HGNC:11998"` (HGNC includes prefix) |
-| Protein | `UniProtKB:[A-Z0-9]+` | `"P04637"` (bare accession) |
-| Compound | `CHEMBL:\d+` | `"CHEMBL3137309"` (bare, no colon) |
-| Target | `CHEMBL:\d+` | `"CHEMBL4860"` (bare) |
-| Disease | `EFO:\d+` or `MONDO:\d+` | Varies by API |
-| Pathway | `WP:WP\d+` | `"WP1742"` (bare) |
-| Trial | `NCT\d+` | `"NCT03312634"` (bare) |
-| STRING Protein | `STRING:9606.ENSP\d+` | `"9606.ENSP00000269305"` (bare) |
+| Gene | `HGNC:\d+` | `"HGNC:11998"` |
+| Protein | `UniProtKB:[A-Z0-9]+` | `"UniProtKB:P04637"` |
+| Compound | `CHEMBL:\d+` | `"CHEMBL:3137309"` |
+| Target | `CHEMBL:\d+` | None (curl only: `CHEMBL4860`) |
+| Disease | `EFO:\d+` or `MONDO:\d+` | `"EFO_0000574"` or `"MONDO_0007606"` (underscore) |
+| Pathway | `WP:WP\d+` | `"WP:WP1742"` |
+| Trial | `NCT\d+` | `"NCT:03312634"` |
+| STRING Protein | `STRING:9606.ENSP\d+` | `"STRING:9606.ENSP00000269305"` |
 
 ## Edge Types
 

@@ -204,11 +204,11 @@ curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/elink.fcgi?dbfrom=gene&db
 
 ## ID Format Reference
 
-| Database | API Argument (bare) | Graph CURIE | Example |
-|----------|---------------------|-------------|---------|
-| HGNC | `HGNC:11998` | `HGNC:11998` | (Same — HGNC includes prefix) |
-| Ensembl | `ENSG00000141510` | `ENSG00000141510` | (No CURIE prefix needed) |
-| NCBI/Entrez | `7157` | `NCBIGene:7157` | Bare numeric for API |
+| Database | MCP tool argument | Curl API | Graph CURIE |
+|----------|-------------------|----------|-------------|
+| HGNC | `HGNC:11998` | `11998` | `HGNC:11998` |
+| Ensembl | `ENSG00000141510` | `ENSG00000141510` | `ENSG00000141510` |
+| NCBI/Entrez | `NCBIGene:7157` | `7157` | `NCBIGene:7157` |
 
 ## Rate Limits
 

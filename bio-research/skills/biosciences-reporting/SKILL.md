@@ -389,7 +389,7 @@ For the overall report:
    - High STRING score: +0.05 (score >= 900)
    - UniProt function text mentions BAX: +0.05 (literature support)
 3. Final: **0.65 (L2 Multi-DB)**
-4. Sources: `[Source: string_get_interactions(9606.ENSP00000381185)]`, `[Source: uniprot_get_protein(Q07817)]`
+4. Sources: `[Source: string_get_interactions(STRING:9606.ENSP00000381185)]`, `[Source: uniprot_get_protein(UniProtKB:Q07817)]`
 
 ---
 
@@ -401,8 +401,8 @@ Every factual claim must cite the tool call that produced it. Formats:
 |---------|--------|---------|
 | MCP tool | `[Source: tool(param)]` | `[Source: hgnc_search_genes("TP53")]` |
 | Curl | `[Source: curl endpoint(param)]` | `[Source: curl OpenTargets/graphql(knownDrugs, ENSG00000171791)]` |
-| Multi-source | `[Sources: tool1(p1), tool2(p2)]` | `[Sources: hgnc_get_gene(HGNC:11998), uniprot_get_protein(P04637)]` |
-| No data | `[No data: tool(param) returned error/0]` | `[No data: chembl_get_compound(CHEMBL3137309) returned 500]` |
+| Multi-source | `[Sources: tool1(p1), tool2(p2)]` | `[Sources: hgnc_get_gene(HGNC:11998), uniprot_get_protein(UniProtKB:P04637)]` |
+| No data | `[No data: tool(param) returned error/0]` | `[No data: chembl_get_compound(CHEMBL:3137309) returned 500]` |
 
 ---
 

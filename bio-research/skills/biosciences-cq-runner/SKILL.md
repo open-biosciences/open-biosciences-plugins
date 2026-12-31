@@ -884,7 +884,7 @@ Did you mean one of these?
 ### Rate Limit Hit
 
 ```
-Step 3/6: EXPAND - string_get_interactions("9606.ENSP00000251849")
+Step 3/6: EXPAND - string_get_interactions("STRING:9606.ENSP00000251849")
   WARNING: STRING rate limit hit (429). Waiting 2s before retry...
   Retry successful.
   Status: PASS (after rate limit delay)
